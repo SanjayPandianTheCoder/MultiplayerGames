@@ -1,3 +1,4 @@
+import { shipCells, isValidLayout, moveShip, rotateShip } from '../src/games/hidden-fleet/types'
 import { describe, expect, test } from 'vitest'
 import { secondsUntil } from '../src/hooks/useCountdown'
 import { applyFilters, DEFAULT_FILTERS } from '../src/pages/explore/filters'
@@ -116,5 +117,25 @@ describe('game presentation helpers', () => {
     const id = newActionId()
     expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
     expect(newActionId()).not.toBe(id)
+  })
+})
+
+describe('Hidden Fleet layout', () => {
+  const fleet = [0, 0, 8, 0, 16, 0, 24, 0, 32, 0]
+  test('cells respect row and column boundaries', () => {
+    expect(shipCells(4, 0, 4)).toEqual([4, 5, 6, 7])
+    expect(shipCells(5, 0, 4)).toEqual([])
+    expect(shipCells(39, 1, 4)).toEqual([39, 47, 55, 63])
+    expect(shipCells(47, 1, 4)).toEqual([])
+  })
+  test('moves and rotations reject collisions and preserve the input', () => {
+    expect(isValidLayout(fleet)).toBe(true)
+    expect(isValidLayout(fleet.slice(2))).toBe(false)
+    expect(rotateShip(fleet, 0)).toBeNull()
+    expect(moveShip(fleet, 1, 2)).toBeNull()
+    const moved = moveShip(fleet, 0, 4)!
+    expect(rotateShip(moved, 0)?.slice(0, 2)).toEqual([4, 1])
+    expect(fleet[0]).toBe(0)
+    expect(rotateShip(moveShip(fleet, 0, 60)!, 0)).toBeNull()
   })
 })

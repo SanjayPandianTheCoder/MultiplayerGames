@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Gamepad2, KeyRound } from 'lucide-react'
+import { Bot, Gamepad2, KeyRound } from 'lucide-react'
 import { showError } from '../../api/client'
-import { createRoom } from '../../api/rooms'
+import { createRoom, startPractice } from '../../api/rooms'
 import { SettingsForm } from '../../components/common/SettingsForm'
 import { MODE_ACTIONS, type ModeAction } from '../../config/constants'
 import { ROUTES, paths } from '../../config/routes'
+import { BOT_LEVELS } from '../../features/rooms/components/SeatList'
+import { ModePicker } from '../../games/solo/components'
+import { hasSoloMode } from '../../games/solo/registry'
 import { useAuth } from '../../stores/auth'
-import type { Game, RoomMode, Settings } from '../../types'
+import type { BotLevel, Game, RoomMode, Settings } from '../../types'
 
 function playerCounts(game: Game): number[] {
   if (game.playerCounts?.length) return game.playerCounts
@@ -32,19 +35,23 @@ export function MatchSetup({ game }: Readonly<{ game: Game }>) {
   const [capacity, setCapacity] = useState(counts[0] ?? game.min)
   const [settings, setSettings] = useState<Settings>(game.defaults)
   const [busy, setBusy] = useState(false)
+  const [level, setLevel] = useState<BotLevel>('Medium')
   const user = useAuth((s) => s.user)
   const navigate = useNavigate()
   const location = useLocation()
   const reason = unavailableReason(game)
+  // Practice rooms are private, so the game must allow private rooms as well as bots.
+  const canPractice = game.bots && (!game.modes?.length || game.modes.includes('Private'))
 
-  const create = async (mode: RoomMode) => {
+  /** Runs a room-creating request for a signed-in player and opens the room it returns. */
+  const open = async (request: () => Promise<{ id: string }>) => {
     if (!user) {
       navigate(paths.login(location.pathname))
       return
     }
     setBusy(true)
     try {
-      const room = await createRoom({ game: game.id, capacity, settings, mode })
+      const room = await request()
       navigate(paths.room(room.id))
     } catch (error) {
       showError(error)
@@ -52,6 +59,8 @@ export function MatchSetup({ game }: Readonly<{ game: Game }>) {
       setBusy(false)
     }
   }
+  const create = (mode: RoomMode) => open(() => createRoom({ game: game.id, capacity, settings, mode }))
+  const practice = () => open(() => startPractice({ game: game.id, capacity, settings, level }))
 
   return (
     <section className="panel" aria-label="Match setup">
@@ -66,7 +75,7 @@ export function MatchSetup({ game }: Readonly<{ game: Game }>) {
       />
       {reason && <p className="warn">{reason}</p>}
       <div className="actions">
-        {!reason && (game.id === 'word-ladder' || game.id === 'number-guessing') && (
+        {!reason && hasSoloMode(game.id) && (
           <Link className="button" to={paths.solo(game.id)}>
             Play solo
           </Link>
@@ -89,6 +98,36 @@ export function MatchSetup({ game }: Readonly<{ game: Game }>) {
           Join room
         </Link>
       </div>
+      {canPractice && !reason && (
+        <div className="practice">
+          <h3>
+            <Bot size={16} aria-hidden /> Play vs computer
+          </h3>
+          <p className="muted small">
+            Bots fill the other {capacity > 2 ? `${capacity - 1} seats` : 'seat'}. Practice matches earn no
+            XP.
+          </p>
+          <div className="practiceActions">
+            <ModePicker
+              label="Computer difficulty"
+              options={BOT_LEVELS.map((value) => ({ value, label: value }))}
+              value={level}
+              onChange={setLevel}
+              disabled={busy}
+            />
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                practice().catch(showError)
+              }}
+            >
+              <Bot aria-hidden />
+              Play vs computer
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

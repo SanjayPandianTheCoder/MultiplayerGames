@@ -16,6 +16,7 @@ export const HUB_METHODS = {
   acceptRematch: 'AcceptRematch',
   surrender: 'Surrender',
   kickPlayer: 'KickPlayer',
+  addBot: 'AddBot',
   transferHost: 'TransferHost',
   setAway: 'SetAway',
 } as const

@@ -91,6 +91,11 @@ public abstract class Engine<T> : IGameEngine where T : GameState, new()
     protected abstract void Expire(T state);
     protected abstract object View(T state, int seat);
     protected virtual int Seconds(T state) => state.Settings.Seconds;
+    /// <summary>
+    /// The deadline restarts whenever the turn or round changes. Override to also restart it after a move that
+    /// keeps the same turn (e.g. the only remaining guesser guessing again).
+    /// </summary>
+    protected virtual bool RestartsTimer(T state, Move move) => false;
     protected virtual void Validate(int players, MatchSettings settings) { }
 
     /// <summary>Default forfeit: remaining players win.</summary>
@@ -123,7 +128,7 @@ public abstract class Engine<T> : IGameEngine where T : GameState, new()
         Require(now < s.Deadline, "Time is up for this action.");
         int round = s.Round, turn = s.Turn;
         Play(s, seat, action);
-        bool phaseChanged = round != s.Round || turn != s.Turn;
+        bool phaseChanged = round != s.Round || turn != s.Turn || RestartsTimer(s, action);
         return phaseChanged ? SaveWithDeadline(s, now) : JsonSerializer.Serialize(s);
     }
 

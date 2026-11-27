@@ -38,7 +38,9 @@ public sealed class WordLadder : Engine<LadderState>
                     .ThenBy(pair => pair.Item1, StringComparer.Ordinal).ToList();
     }
 
-    static bool OneLetterApart(string from, string to) =>
+    internal static IReadOnlyList<string> Dictionary => Words;
+
+    internal static bool OneLetterApart(string from, string to) =>
         from.Length == to.Length && from.Zip(to).Count(p => p.First != p.Second) == 1;
 
     public static DailyLadder DailyPuzzle(DateOnly date)

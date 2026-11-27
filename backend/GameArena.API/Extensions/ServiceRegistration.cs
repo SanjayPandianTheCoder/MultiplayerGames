@@ -8,6 +8,7 @@ using GameArena.API.Hubs;
 using GameArena.API.Infrastructure;
 using GameArena.API.Services;
 using GameArena.Games;
+using GameArena.Games.Bots;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.Tokens;
@@ -41,7 +42,27 @@ public static class ServiceRegistration
         services.AddSingleton<IGameEngine, NumberGuessing>();
         services.AddSingleton<IGameEngine, PenaltyShootout>();
         services.AddSingleton<IGameEngine, Scribble>();
+        services.AddSingleton<IGameEngine, DropFour>();
+        services.AddSingleton<IGameEngine, Hangman>();
+        services.AddSingleton<IGameEngine, HiddenFleet>();
+        services.AddSingleton<IGameEngine, GuessTheRanking>();
         services.AddSingleton<GameRegistry>();
+        return services.AddGameBots();
+    }
+
+    /// <summary>Computer players. A game without a bot here simply can't seat bots (Scribble.IO needs a real artist).</summary>
+    public static IServiceCollection AddGameBots(this IServiceCollection services)
+    {
+        services.AddSingleton<IGameBot, TicTacToeBot>();
+        services.AddSingleton<IGameBot, BingoBot>();
+        services.AddSingleton<IGameBot, WordLadderBot>();
+        services.AddSingleton<IGameBot, NumberGuessingBot>();
+        services.AddSingleton<IGameBot, PenaltyShootoutBot>();
+        services.AddSingleton<IGameBot, DropFourBot>();
+        services.AddSingleton<IGameBot, HangmanBot>();
+        services.AddSingleton<IGameBot, HiddenFleetBot>();
+        services.AddSingleton<IGameBot, GuessTheRankingBot>();
+        services.AddSingleton<BotRegistry>();
         return services;
     }
 
@@ -55,6 +76,7 @@ public static class ServiceRegistration
         services.AddSingleton<CatalogService>();
         services.AddSingleton<ProgressionService>();
         services.AddSingleton<MatchService>();
+        services.AddSingleton<BotService>();
         services.AddSingleton<RoomService>();
         services.AddSingleton<ChatService>();
         services.AddSingleton<SocialService>();

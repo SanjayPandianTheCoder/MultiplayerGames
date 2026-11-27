@@ -17,7 +17,7 @@ export interface GameScreenProps {
   /** True once the match is over: the board is shown for reference only. */
   readOnly: boolean
   /** Submit a move. Fire-and-forget: the room layer handles retries, errors and the refreshed snapshot. */
-  send: (move: Move) => void
+  send: (move: Move, followUp?: Move) => void
   /** Room code, for filtering room-scoped hub events such as move previews. */
   room: string
   /**

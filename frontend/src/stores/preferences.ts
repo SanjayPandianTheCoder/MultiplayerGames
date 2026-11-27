@@ -1,6 +1,7 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persist } from 'zustand/middleware'
 import { STORAGE_KEYS } from '../config/constants'
+import { safeStorage } from './storage'
 
 interface Preferences {
   chat: boolean
@@ -12,24 +13,6 @@ interface Preferences {
   set: (patch: Partial<Omit<Preferences, 'set' | 'toggleMute'>>) => void
   toggleMute: (id: string) => void
 }
-
-const safeStorage = createJSONStorage(() => {
-  try {
-    return window.localStorage
-  } catch {
-    // Storage can be blocked (private mode, sandboxed frames). Fall back to an in-memory store.
-    const memory = new Map<string, string>()
-    return {
-      getItem: (k: string) => memory.get(k) ?? null,
-      setItem: (k: string, v: string) => {
-        memory.set(k, v)
-      },
-      removeItem: (k: string) => {
-        memory.delete(k)
-      },
-    }
-  }
-})
 
 export const usePreferences = create<Preferences>()(
   persist(

@@ -1,0 +1,237 @@
+/* ---------- Hangman ---------- */
+.hangGame {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  width: min(100%, 820px);
+  margin-inline: auto;
+}
+
+.hangHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hangHeader h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.hangTurn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.hangChoices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-height: 160px;
+  padding: 20px;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.hangChoices button {
+  min-height: 44px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.hangStage {
+  display: grid;
+  grid-template-columns: minmax(150px, 240px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.hangBalloons {
+  margin: 0;
+}
+
+.hangBalloons svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hangString {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+
+.hangBasket {
+  fill: #a9743f;
+  stroke: #6e4520;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.hangWeave {
+  stroke: #6e4520;
+  stroke-width: 1.5;
+}
+
+.hangBoard {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hangWord {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px clamp(14px, 3vw, 26px);
+  margin: 0;
+}
+
+.hangWordGroup {
+  display: flex;
+  gap: clamp(3px, 0.8vw, 6px);
+}
+
+.hangTile {
+  display: grid;
+  place-items: center;
+  width: clamp(22px, 5.4vw, 40px);
+  height: clamp(32px, 7vw, 48px);
+  border-bottom: 3px solid var(--border-strong);
+  color: var(--text);
+  font-size: clamp(1.1rem, 3.8vw, 1.7rem);
+  font-weight: 800;
+}
+
+/* Letters the viewer can see only as the setter or after the reveal. */
+.hangTile.unguessed {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.hangLives {
+  margin: 0;
+  color: var(--muted);
+}
+
+.hangMisses {
+  color: var(--danger);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.hangKeys {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hangKeyRow {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.hangKey {
+  flex: 0 1 44px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  font-weight: 800;
+}
+
+.hangKey.correct {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.hangKey.wrong {
+  text-decoration: line-through;
+  color: var(--danger);
+}
+
+.hangKey:disabled {
+  cursor: default;
+}
+
+.hangKey.correct:disabled,
+.hangKey.wrong:disabled {
+  opacity: 1;
+}
+
+.hangSolve {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hangSolve input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.hangSolveToggle {
+  justify-self: center;
+}
+
+.hangFeed {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 14px;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}
+
+.hangFeed .hit {
+  color: var(--accent);
+}
+
+.hangFeed .miss {
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .hangStage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .hangBalloons {
+    width: min(100%, 220px);
+  }
+
+  .hangWord {
+    justify-content: center;
+  }
+
+  .hangKeyRow {
+    gap: 4px;
+  }
+
+  .hangKey {
+    min-height: 42px;
+  }
+}

@@ -1,0 +1,131 @@
+/* ---------- Sequence Recall ---------- */
+.srPanel {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 0;
+}
+
+.srPhase {
+  margin: 0;
+  min-height: 1.5em;
+  text-align: center;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.srPhase-watching {
+  color: var(--info);
+}
+
+.srPhase-input {
+  color: var(--accent);
+}
+
+.srPhase-correct {
+  color: var(--warn);
+}
+
+.srBoard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 12px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.05), transparent 70%), var(--panel-raised);
+  border: 1px solid var(--border);
+}
+
+.srPad {
+  --sr-pad: #888;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 18px;
+  border: 2px solid color-mix(in srgb, var(--sr-pad) 55%, transparent);
+  background: color-mix(in srgb, var(--sr-pad) 22%, var(--panel));
+  color: color-mix(in srgb, var(--sr-pad) 80%, white);
+  cursor: default;
+  transition:
+    background-color 0.12s ease,
+    box-shadow 0.12s ease,
+    transform 0.12s ease,
+    color 0.12s ease;
+}
+
+.srPad:hover:not(:disabled) {
+  filter: none;
+}
+
+.srActive .srPad {
+  cursor: pointer;
+}
+
+.srActive .srPad:hover {
+  background: color-mix(in srgb, var(--sr-pad) 34%, var(--panel));
+}
+
+.srPad:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.srPad .srShape {
+  width: clamp(30px, 11vw, 60px);
+  height: clamp(30px, 11vw, 60px);
+  stroke-width: 2.4;
+}
+
+.srNumber {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+.srPad.srLit {
+  background: var(--sr-pad);
+  border-color: #fff;
+  color: #14151a;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--sr-pad) 35%, transparent),
+    0 0 28px color-mix(in srgb, var(--sr-pad) 70%, transparent);
+  transform: scale(1.04);
+}
+
+.srPad.srLit .srShape {
+  fill: color-mix(in srgb, #fff 35%, transparent);
+}
+
+.srOver .srPad {
+  opacity: 0.7;
+}
+
+/* Reduced motion: pads still light up, but they don't grow. */
+.srReduced .srPad {
+  transition: none;
+}
+
+.srReduced .srPad.srLit {
+  transform: none;
+}
+
+.srStart {
+  justify-self: center;
+  min-height: 44px;
+  min-width: 140px;
+}
+
+.srHelp {
+  margin: 0;
+  text-align: center;
+}

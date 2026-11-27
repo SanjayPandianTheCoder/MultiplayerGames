@@ -5,6 +5,7 @@ const MS_PER_SECOND = 1000
 const PERCENT = 100
 
 export function playerRange(min: number, max: number): string {
+  if (max === 1) return 'Single player'
   if (min === max) return `${min} players`
   return `${min}–${max} players`
 }

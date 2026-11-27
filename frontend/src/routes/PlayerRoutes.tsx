@@ -10,8 +10,7 @@ import { useGameSession } from '../stores/session'
 const HomePage = lazy(() => import('../pages/HomePage'))
 const ExplorePage = lazy(() => import('../pages/ExplorePage'))
 const GameDetailPage = lazy(() => import('../pages/GameDetailPage'))
-const SoloWordLadder = lazy(() => import('../games/word-ladder/SoloWordLadder'))
-const Codebreaker = lazy(() => import('../games/number-guessing/Codebreaker'))
+const SoloPage = lazy(() => import('../games/solo/SoloPage'))
 const LobbyPage = lazy(() => import('../features/lobby/LobbyPage'))
 const RoomPage = lazy(() => import('../features/rooms/RoomPage'))
 const FriendsPage = lazy(() => import('../features/friends/FriendsPage'))
@@ -40,8 +39,7 @@ function PageRoutes() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/games" element={<ExplorePage />} />
-          <Route path="/games/word-ladder/solo" element={<SoloWordLadder />} />
-          <Route path="/games/number-guessing/solo" element={<Codebreaker />} />
+          <Route path="/games/:slug/solo" element={<SoloPage />} />
           <Route path="/games/:slug" element={<GameDetailPage />} />
           <Route path="/lobby" element={<LobbyPage />} />
           <Route path="/room/:code" element={<RoomPage />} />

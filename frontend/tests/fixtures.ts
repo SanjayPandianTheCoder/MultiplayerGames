@@ -28,6 +28,8 @@ export function makeGame(overrides: Partial<Game> = {}): Game {
     comingSoon: false,
     maintenance: false,
     available: true,
+    bots: true,
+    solo: false,
     version: 1,
     created: '2026-01-01T00:00:00Z',
     updated: '2026-01-01T00:00:00Z',

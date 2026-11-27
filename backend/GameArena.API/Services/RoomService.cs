@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using GameArena.API.Domain;
 using GameArena.API.Infrastructure;
 using GameArena.Games;
+using GameArena.Games.Bots;
 using MongoDB.Driver;
 
 namespace GameArena.API.Services;
@@ -10,6 +11,7 @@ namespace GameArena.API.Services;
 public sealed class RoomService(
     Database db,
     GameRegistry games,
+    BotRegistry bots,
     CatalogService catalog,
     MatchService matches,
     PresenceTracker tracker,
@@ -17,6 +19,7 @@ public sealed class RoomService(
 {
     const int CodeBytes = 3;
     const int CodeAttempts = 5;
+    const int BotIdBytes = 6;
 
     /// <summary>Serialises quick-play pairing on this instance so two players never open two half-empty queues.</summary>
     readonly SemaphoreSlim matchmaking = new(1, 1);
@@ -156,8 +159,8 @@ public sealed class RoomService(
             Guard.Check(r.Mode != RoomModes.Quick, "Quick play settings are fixed.");
             games.Get(r.Game).ValidateSettings(r.Capacity, settings);
             r.Settings = settings;
-            // Everyone confirms again after the rules change.
-            r.Players = r.Players.ConvertAll(p => p with { Ready = false });
+            // Everyone confirms again after the rules change. Bots accept any rules.
+            r.Players = r.Players.ConvertAll(p => p with { Ready = p.IsBot });
             return Task.CompletedTask;
         });
     }
@@ -179,6 +182,7 @@ public sealed class RoomService(
         {
             RoomRules.RequireHost(r, user);
             Guard.Check(RoomRules.IsMember(r, target) && target != user, "Select another room member.");
+            Guard.Check(!BotPlayers.IsBot(target), "A bot can't host the room.");
             r.Host = target;
             return Task.CompletedTask;
         });
@@ -195,6 +199,52 @@ public sealed class RoomService(
             await RemovePlayer(tx, r, target);
         });
         await notify.ToRoom(code, HubEvents.PlayerLeft, new { room = code, playerId = target, removed = true });
+    }
+
+    /// <summary>
+    /// "Play vs computer": opens a private room, fills every other seat with bots of one level and starts the
+    /// match. Each step is an ordinary room operation, so the usual rules (availability, one room per player,
+    /// supported player counts and settings) all apply.
+    /// </summary>
+    public async Task<Room> Practice(string user, PracticeRequest request)
+    {
+        bool known = Enum.TryParse<BotLevel>(request.Level, ignoreCase: true, out var level) && Enum.IsDefined(level);
+        Guard.Check(known, "Choose an Easy, Medium or Hard bot.");
+        Guard.Check(bots.Supports(request.Game), "This game can't be played with bots.");
+        var room = await Create(user, new CreateRoomRequest(request.Game, request.Capacity, RoomModes.Private, request.Settings));
+        for (int seat = 1; seat < room.Capacity; seat++) await AddBot(user, room.Id, level.ToString());
+        await SetReady(user, room.Id, true);
+        await Start(user, room.Id);
+        return await Get(room.Id);
+    }
+
+    /// <summary>Seats a computer player. Hosts of private and public rooms can fill open seats with bots.</summary>
+    public async Task<Room> AddBot(string user, string code, string level)
+    {
+        bool known = Enum.TryParse<BotLevel>(level, ignoreCase: true, out var skill) && Enum.IsDefined(skill);
+        Guard.Check(known, "Choose an Easy, Medium or Hard bot.");
+        Seat? bot = null;
+        var room = await Edit(code, async (_, r) =>
+        {
+            RoomRules.RequireHost(r, user);
+            RoomRules.RequireWaiting(r);
+            Guard.Check(r.Mode != RoomModes.Quick, "Bots can't join quick play.");
+            Guard.Check(bots.Supports(r.Game), "This game can't be played with bots.");
+            await catalog.RequireAvailable(r.Game);
+            Guard.Check(r.Players.Count < r.Capacity, "The room is full.", 409);
+            bot = NewBot(r, skill);
+            r.Players.Add(bot);
+        });
+        await notify.ToRoom(code, HubEvents.PlayerJoined, new { room = code, player = bot });
+        return room;
+    }
+
+    static Seat NewBot(Room room, BotLevel level)
+    {
+        var taken = room.Players.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var name = Array.Find(BotPlayers.Names, n => !taken.Contains(n)) ?? $"Bot {room.Players.Count + 1}";
+        var id = BotPlayers.Prefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(BotIdBytes)).ToLowerInvariant();
+        return new Seat(id, name, Ready: true, Avatar: BotPlayers.Avatar, Bot: level.ToString());
     }
 
     /// <summary>Marks the caller ready for a rematch. When everyone accepts, a brand new session starts.</summary>
@@ -231,7 +281,7 @@ public sealed class RoomService(
         var platform = await db.Settings();
         var presence = room.Players.ToDictionary(
             p => p.Id,
-            p => tracker.IsOnline(p.Id) ? PresenceStatus.Online : PresenceStatus.Offline);
+            p => p.IsBot || tracker.IsOnline(p.Id) ? PresenceStatus.Online : PresenceStatus.Offline);
         return new
         {
             room,
@@ -280,13 +330,15 @@ public sealed class RoomService(
     {
         room.Players.RemoveAll(p => p.Id == user);
         await db.Claims.DeleteOneAsync(tx, x => x.Id == user && x.Room == room.Id);
-        if (room.Players.Count == 0)
+        // Bots never keep a room open or host it on their own.
+        var person = room.Players.Find(p => !p.IsBot);
+        if (person == null)
         {
             room.Status = RoomStatus.Closed;
             return null;
         }
         if (room.Host != user) return null;
-        room.Host = room.Players[0].Id;
+        room.Host = person.Id;
         return room.Host;
     }
 

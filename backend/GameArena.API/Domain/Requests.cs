@@ -12,6 +12,12 @@ public sealed record ProfileUpdate(string Name, string Bio, string Country, stri
 public sealed record CreateRoomRequest(string Game, int Capacity, string Mode, MatchSettings? Settings);
 public sealed record JoinRequest(string Code);
 
+/// <summary>Seats a computer player. <see cref="Level"/> is Easy, Medium or Hard.</summary>
+public sealed record AddBotRequest(string Level);
+
+/// <summary>Starts a private match against bots at once: the caller takes one seat and bots fill the rest.</summary>
+public sealed record PracticeRequest(string Game, int Capacity, string Level, MatchSettings? Settings);
+
 /// <summary>A game action. <see cref="Version"/> is the snapshot version the client acted on.</summary>
 public sealed record GameCommand(string Room, string Session, long Version, string ActionId, Move Move);
 

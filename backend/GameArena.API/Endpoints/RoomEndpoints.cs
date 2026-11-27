@@ -21,6 +21,8 @@ public static class RoomEndpoints
             Validation.Ensure(new CreateRoomValidator(), input);
             return service.Create(principal.UserId(), input);
         });
+        rooms.MapPost("/practice", (PracticeRequest input, ClaimsPrincipal principal, RoomService service) =>
+            service.Practice(principal.UserId(), input));
         rooms.MapPost("/join", (JoinRequest input, ClaimsPrincipal principal, RoomService service) =>
             service.Join(principal.UserId(), input.Code.Trim().ToUpperInvariant()));
         // Literal segment, so it takes precedence over /{code}.
@@ -35,6 +37,9 @@ public static class RoomEndpoints
             await service.UpdateSettings(principal.UserId(), code, settings);
             return Results.NoContent();
         });
+        // Literal segment, so it takes precedence over /{code}/{op}. Remove a bot with the kick operation.
+        rooms.MapPost("/{code}/bots", async (string code, AddBotRequest input, ClaimsPrincipal principal, RoomService service) =>
+            await service.AddBot(principal.UserId(), code, input.Level));
         rooms.MapPost("/{code}/{op}", async (string code, string op, string? target, ClaimsPrincipal principal,
             RoomService service, MatchService matches) =>
         {

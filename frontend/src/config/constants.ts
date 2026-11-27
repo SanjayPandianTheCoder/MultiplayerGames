@@ -8,6 +8,7 @@ export const MOBILE_BREAKPOINT = 760
 
 export const STORAGE_KEYS = {
   preferences: 'arena-preferences',
+  soloRecords: 'arena-solo-records',
 } as const
 
 export const AVATARS = [

@@ -28,11 +28,13 @@ export default function RankingsPage() {
       <div className="filters">
         <select aria-label="Game" value={game} onChange={(event) => setGame(event.target.value)}>
           <option value={GLOBAL_LEADERBOARD}>All games</option>
-          {games?.map((entry) => (
-            <option key={entry.id} value={entry.id}>
-              {entry.name}
-            </option>
-          ))}
+          {games
+            ?.filter((entry) => !entry.solo)
+            .map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {entry.name}
+              </option>
+            ))}
         </select>
         <div className="segmented" role="radiogroup" aria-label="Time period">
           {PERIODS.map((item) => (

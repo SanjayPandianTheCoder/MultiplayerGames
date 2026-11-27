@@ -1300,3 +1300,66 @@ label.inline {
     flex-wrap: wrap;
   }
 }
+
+/* ---------- Computer players ---------- */
+.botTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #1d2a3d;
+  color: var(--info);
+}
+
+.seatsHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.seatsHeading h2 {
+  margin: 0;
+}
+
+.seatsHeading .botLevels {
+  margin-bottom: 0;
+}
+
+.seatsHeading .botLevels button {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+}
+
+/* ---------- Play vs computer ---------- */
+.practice {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.practice h3,
+.practice p {
+  margin: 0;
+}
+
+.practice h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.practiceActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

@@ -20,6 +20,8 @@ interface WaitingLobbyProps {
 export function WaitingLobby({ snapshot, game, me, commands, onLeft }: Readonly<WaitingLobbyProps>) {
   const { room } = snapshot
   const [inviting, setInviting] = useState(false)
+  // Mirrors the server: only hosts of private and public rooms, and only for games that have a bot.
+  const canAddBots = room.host === me && room.mode !== 'Quick' && (game?.bots ?? false)
   const leave = async () => {
     if (await commands.leave()) onLeft()
   }
@@ -33,7 +35,13 @@ export function WaitingLobby({ snapshot, game, me, commands, onLeft }: Readonly<
       <div className="lobbyGrid">
         <div className="lobbyMain">
           <RoomCodeCard code={room.id} onInvite={() => setInviting(true)} />
-          <SeatList snapshot={snapshot} me={me} onTransfer={commands.transferHost} onKick={commands.kick} />
+          <SeatList
+            snapshot={snapshot}
+            me={me}
+            onTransfer={commands.transferHost}
+            onKick={commands.kick}
+            onAddBot={canAddBots ? commands.addBot : undefined}
+          />
         </div>
         <div className="lobbySide">
           <LobbyControls

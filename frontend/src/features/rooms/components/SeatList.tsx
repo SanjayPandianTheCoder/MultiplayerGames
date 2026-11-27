@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { Crown, UserMinus } from 'lucide-react'
+import { Bot, Crown, UserMinus } from 'lucide-react'
 import { Avatar } from '../../../components/common/Avatar'
 import { ConfirmDialog } from '../../../components/common/Dialogs'
-import type { Room, Seat, Snapshot } from '../../../types'
+import type { BotLevel, Room, Seat, Snapshot } from '../../../types'
+import { ModePicker } from '../../../games/solo/components'
 import { isOnline } from '../seats'
+
+export const BOT_LEVELS: BotLevel[] = ['Easy', 'Medium', 'Hard']
 
 interface SeatRowProps {
   seat: Seat
@@ -17,8 +20,9 @@ interface SeatRowProps {
 function SeatRow({ seat, room, me, online, onTransfer, onKick }: Readonly<SeatRowProps>) {
   const isHost = seat.id === room.host
   const canManage = room.host === me && seat.id !== me
+  const bot = seat.bot
   return (
-    <li className="seat">
+    <li className={bot ? 'seat bot' : 'seat'}>
       <Avatar name={seat.name} avatar={seat.avatar} online={online} />
       <div className="seatText">
         <b>
@@ -31,6 +35,11 @@ function SeatRow({ seat, room, me, online, onTransfer, onKick }: Readonly<SeatRo
               <Crown size={12} aria-hidden /> Host
             </span>
           )}
+          {bot && (
+            <span className="botTag">
+              <Bot size={12} aria-hidden /> Bot · {bot}
+            </span>
+          )}
           <span className={seat.ready ? 'readyTag on' : 'readyTag'}>
             {seat.ready ? 'Ready' : 'Not ready'}
           </span>
@@ -39,15 +48,17 @@ function SeatRow({ seat, room, me, online, onTransfer, onKick }: Readonly<SeatRo
       </div>
       {canManage && (
         <div className="seatActions">
-          <button
-            type="button"
-            className="small"
-            onClick={() => onTransfer(seat.id)}
-            aria-label={`Make ${seat.name} host`}
-          >
-            <Crown aria-hidden />
-            Make host
-          </button>
+          {!bot && (
+            <button
+              type="button"
+              className="small"
+              onClick={() => onTransfer(seat.id)}
+              aria-label={`Make ${seat.name} host`}
+            >
+              <Crown aria-hidden />
+              Make host
+            </button>
+          )}
           <button
             type="button"
             className="small"
@@ -68,18 +79,35 @@ interface SeatListProps {
   me: string
   onTransfer: (id: string) => unknown
   onKick: (id: string) => unknown
+  /** Present when the caller may fill open seats with computer players. */
+  onAddBot?: (level: BotLevel) => unknown
 }
 
 /** Joined players plus open seats, with host-only management actions. */
-export function SeatList({ snapshot, me, onTransfer, onKick }: Readonly<SeatListProps>) {
+export function SeatList({ snapshot, me, onTransfer, onKick, onAddBot }: Readonly<SeatListProps>) {
   const { room } = snapshot
   const [removing, setRemoving] = useState<Seat | null>(null)
+  const [level, setLevel] = useState<BotLevel>('Medium')
   const openSeats = Array.from({ length: Math.max(0, room.capacity - room.players.length) }, (_, i) => i)
+  const canAddBots = onAddBot !== undefined && openSeats.length > 0
+  // Bots are removed straight away; people get a confirmation first.
+  const remove = (seat: Seat) => (seat.bot ? onKick(seat.id) : setRemoving(seat))
   return (
     <section className="panel" aria-label="Players">
-      <h2>
-        Players {room.players.length}/{room.capacity}
-      </h2>
+      <div className="seatsHeading">
+        <h2>
+          Players {room.players.length}/{room.capacity}
+        </h2>
+        {canAddBots && (
+          <ModePicker
+            label="Bot difficulty"
+            className="botLevels"
+            options={BOT_LEVELS.map((item) => ({ value: item, label: item }))}
+            value={level}
+            onChange={setLevel}
+          />
+        )}
+      </div>
       <ul className="seats">
         {room.players.map((seat) => (
           <SeatRow
@@ -89,7 +117,7 @@ export function SeatList({ snapshot, me, onTransfer, onKick }: Readonly<SeatList
             me={me}
             online={isOnline(snapshot, seat.id)}
             onTransfer={onTransfer}
-            onKick={setRemoving}
+            onKick={remove}
           />
         ))}
         {openSeats.map((slot) => (
@@ -97,7 +125,13 @@ export function SeatList({ snapshot, me, onTransfer, onKick }: Readonly<SeatList
             <span className="avatar md" aria-hidden>
               +
             </span>
-            <span className="muted">Open seat</span>
+            <span className="muted seatText">Open seat</span>
+            {canAddBots && (
+              <button type="button" className="small" onClick={() => onAddBot(level)}>
+                <Bot aria-hidden />
+                Add {level.toLowerCase()} bot
+              </button>
+            )}
           </li>
         ))}
       </ul>

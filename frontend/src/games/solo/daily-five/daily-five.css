@@ -1,0 +1,221 @@
+/* ---------- Daily Five ---------- */
+.d5Game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  justify-items: center;
+  min-width: 0;
+}
+
+.d5Game > .soloStats,
+.d5Game > .soloResult {
+  justify-self: stretch;
+}
+
+.d5Date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95rem;
+}
+
+.d5NewWord {
+  justify-self: end;
+}
+
+.d5Grid {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 300px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.d5Summary {
+  width: min(100%, 170px);
+}
+
+.d5Row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.d5Tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-size: clamp(1.25rem, 7vw, 1.85rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.d5Summary .d5Tile {
+  border-radius: 5px;
+}
+
+.d5Tile.d5Filled {
+  border-color: var(--border-strong);
+  background: var(--panel-raised);
+}
+
+.d5Tile.d5Correct {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.d5Tile.d5Present {
+  border-color: var(--warn);
+  background: var(--warn);
+  color: #2b2006;
+}
+
+.d5Tile.d5Absent {
+  border-color: #3a3b44;
+  background: #3a3b44;
+  color: #c9cad2;
+}
+
+/* A shape cue as well as colour: a dot for the right place, a ring for "somewhere else". */
+.d5Tile.d5Correct::after,
+.d5Tile.d5Present::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.d5Tile.d5Correct::after {
+  background: var(--accent-ink);
+}
+
+.d5Tile.d5Present::after {
+  border: 2px solid #2b2006;
+}
+
+.d5Summary .d5Tile::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .d5Tile.d5Flip {
+    animation: d5FlipIn 0.45s ease both;
+  }
+
+  .d5Row.d5Shaking {
+    animation: d5Shake 0.35s ease;
+  }
+}
+
+@keyframes d5FlipIn {
+  0% {
+    transform: rotateX(0);
+  }
+  50% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+
+@keyframes d5Shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+.d5Message {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--warn);
+  font-weight: 600;
+  text-align: center;
+}
+
+.d5Answer {
+  letter-spacing: 0.08em;
+}
+
+.d5Keys {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 520px);
+}
+
+.d5KeyRow {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+.d5Key {
+  flex: 1 1 0;
+  max-width: 46px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0;
+  font-weight: 800;
+  background: #2c2d35;
+}
+
+.d5Key.d5Wide {
+  flex: 1.6 1 0;
+  max-width: 76px;
+  font-size: 0.8rem;
+}
+
+.d5Key.d5Correct {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.d5Key.d5Present {
+  background: var(--warn);
+  border-color: var(--warn);
+  color: #2b2006;
+}
+
+.d5Key.d5Absent {
+  background: #1d1e23;
+  border-color: #2a2b31;
+  color: #8e8f99;
+  text-decoration: line-through;
+}
+
+.d5Key.d5Correct:hover:not(:disabled) {
+  color: var(--accent-ink);
+}
+
+.d5Key.d5Present:hover:not(:disabled) {
+  color: #2b2006;
+}
+
+@media (max-width: 420px) {
+  .d5KeyRow {
+    gap: 4px;
+  }
+
+  .d5Key.d5Wide {
+    font-size: 0.7rem;
+  }
+}

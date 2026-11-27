@@ -22,6 +22,7 @@ export function buildSeats(snapshot: Snapshot): GameSeat[] {
       name: known?.name ?? UNKNOWN_PLAYER,
       avatar: known?.avatar ?? '',
       ready: known?.ready ?? false,
+      bot: known?.bot ?? null,
       seat,
       online: isOnline(snapshot, id),
       eliminated: game.eliminated.includes(seat),

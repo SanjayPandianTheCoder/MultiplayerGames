@@ -1,0 +1,295 @@
+/* ---------- Number Merge ---------- */
+.nmPanel {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+
+.nmTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+}
+
+.nmTop .soloStats div {
+  min-width: 0;
+  flex: 1 1 64px;
+}
+
+.nmTop .soloStats {
+  flex: 1 1 260px;
+}
+
+.nmActions {
+  display: flex;
+  gap: 8px;
+}
+
+.nmScore {
+  position: relative;
+  display: inline-block;
+}
+
+.nmGain {
+  position: absolute;
+  left: 100%;
+  top: -2px;
+  margin-left: 4px;
+  font-size: 0.78rem;
+  color: var(--accent);
+  pointer-events: none;
+  opacity: 0;
+}
+
+@keyframes nmRise {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+.nmBoard {
+  --nm-gap: clamp(6px, 2vw, 10px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--nm-gap);
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 1;
+  padding: var(--nm-gap);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(124, 196, 255, 0.08), transparent 55%),
+    linear-gradient(160deg, #191d2c, #12141d);
+  border: 1px solid var(--border);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.nmBoard.nmOver {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.nmCell {
+  position: relative;
+  min-width: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.nmTile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  font-size: clamp(1.3rem, 7vw, 2.1rem);
+  /* A darker lip along the bottom edge gives each tile a chip-like depth. */
+  box-shadow:
+    inset 0 -4px 0 rgba(0, 0, 0, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.nmTile[data-digits='3'] {
+  font-size: clamp(1.1rem, 6vw, 1.75rem);
+}
+
+.nmTile[data-digits='4'] {
+  font-size: clamp(0.95rem, 5vw, 1.45rem);
+}
+
+.nmTile[data-digits='5'],
+.nmTile[data-digits='6'] {
+  font-size: clamp(0.8rem, 4vw, 1.15rem);
+}
+
+/* Colour bands climb from cool to warm as values grow. */
+.nmV2 {
+  background: #283247;
+  color: #cfe3ff;
+}
+
+.nmV4 {
+  background: #2f4766;
+  color: #e3f0ff;
+}
+
+.nmV8 {
+  background: #3d6f9e;
+  color: #f4f9ff;
+}
+
+.nmV16 {
+  background: var(--info);
+  color: #0c1d33;
+}
+
+.nmV32 {
+  background: #6fd6c4;
+  color: #0b2a25;
+}
+
+.nmV64 {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.nmV128 {
+  background: var(--warn);
+  color: #2e2306;
+}
+
+.nmV256 {
+  background: #ffa75e;
+  color: #351a04;
+}
+
+.nmV512 {
+  background: #ff8a6b;
+  color: #3a1208;
+}
+
+.nmV1024 {
+  background: #ff7aa8;
+  color: #3a0b1d;
+}
+
+.nmV2048 {
+  background: linear-gradient(135deg, #c79bff, #ff7aa8);
+  color: #1f0c3a;
+  box-shadow:
+    inset 0 -4px 0 rgba(0, 0, 0, 0.2),
+    0 0 18px rgba(199, 155, 255, 0.55);
+}
+
+.nmVMax {
+  background: linear-gradient(135deg, #f4f4f6, #c9ceff);
+  color: #161a33;
+  box-shadow:
+    inset 0 -4px 0 rgba(0, 0, 0, 0.18),
+    0 0 20px rgba(244, 244, 246, 0.45);
+}
+
+@keyframes nmAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes nmPulse {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+.nmCelebrate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #5a4380;
+  background: linear-gradient(120deg, #2b2142, #3a1f33);
+  text-align: center;
+}
+
+.nmCelebrate p {
+  margin: 0;
+  color: var(--text);
+}
+
+.nmCelebrate svg {
+  color: #c79bff;
+}
+
+@keyframes nmTwinkle {
+  from {
+    transform: rotate(-12deg) scale(0.9);
+  }
+  to {
+    transform: rotate(12deg) scale(1.15);
+  }
+}
+
+.nmPanel .soloResult {
+  width: 100%;
+  max-width: 460px;
+}
+
+.nmPad {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-areas:
+    '. up .'
+    'left down right';
+  gap: 6px;
+}
+
+.nmPad button {
+  min-height: 48px;
+  padding: 0;
+}
+
+.nmPad-up {
+  grid-area: up;
+}
+
+.nmPad-left {
+  grid-area: left;
+}
+
+.nmPad-down {
+  grid-area: down;
+}
+
+.nmPad-right {
+  grid-area: right;
+}
+
+.nmHelp {
+  margin: 0;
+  text-align: center;
+}
+
+/* Motion only when the system allows it; the page also drops it (nmStill) when Settings turn it off. */
+@media (prefers-reduced-motion: no-preference) {
+  .nmGain {
+    animation: nmRise 0.7s ease-out forwards;
+  }
+
+  .nmBoard:not(.nmStill) .nmNew {
+    animation: nmAppear 0.18s ease-out;
+  }
+
+  .nmBoard:not(.nmStill) .nmMerged {
+    animation: nmPulse 0.2s ease-out;
+  }
+
+  .nmSparkle {
+    animation: nmTwinkle 1.2s ease-in-out infinite alternate;
+  }
+}

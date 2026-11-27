@@ -77,16 +77,25 @@ export interface Game {
   comingSoon: boolean
   maintenance: boolean
   available: boolean
+  /** Whether hosts can fill seats with computer players. */
+  bots: boolean
+  /** Single-player game played in the browser: no rooms, matchmaking or server stats. */
+  solo: boolean
   version: number
   created: string
   updated: string
 }
+
+/** Strength of a computer player. */
+export type BotLevel = 'Easy' | 'Medium' | 'Hard'
 
 export interface Seat {
   id: string
   name: string
   avatar: string
   ready: boolean
+  /** Difficulty of a computer player; absent or null for people. */
+  bot?: BotLevel | null
 }
 
 export interface Room {

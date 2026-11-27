@@ -8,6 +8,7 @@ namespace GameArena.API.BackgroundServices;
 
 /// <summary>
 /// Enforces server-side time: expired turn deadlines, reconnection grace periods and stale matchmaking queues.
+/// Each tick also lets computer players whose thinking pause has passed make their moves.
 /// Every operation goes through versioned transactions, so a tick that races a player action is harmless.
 /// </summary>
 public sealed class DeadlineService(
@@ -15,6 +16,7 @@ public sealed class DeadlineService(
     Seeder seeder,
     RoomService rooms,
     MatchService matches,
+    BotService bots,
     CatalogService catalog,
     PresenceTracker tracker,
     ILogger<DeadlineService> log) : BackgroundService
@@ -45,6 +47,7 @@ public sealed class DeadlineService(
             try
             {
                 await ProcessDeadlines(stoppingToken);
+                await bots.PlayTurns(stoppingToken);
                 var platform = await db.Settings();
                 await ProcessExpiredGracePeriods(platform.Grace);
                 await ProcessQueues(platform.QueueSeconds, stoppingToken);

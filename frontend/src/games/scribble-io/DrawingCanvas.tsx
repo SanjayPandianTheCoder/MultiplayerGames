@@ -80,7 +80,7 @@ export function DrawingCanvas({
   const [pending, setPending] = useState<{ stroke: Stroke; count: number } | null>(null)
   const active = useRef<{ pointer: number; stroke: Stroke } | null>(null)
   const stream = useRef<{ timer: number | null; last: number }>({ timer: null, last: 0 })
-  const withdrawn = useRef<Stroke | null>(null)
+  const settled = useRef<Stroke | null>(null)
   const canDraw = editable && !busy && strokes.length < MAX_STROKES
   const canEdit = editable && !busy && !preview
 
@@ -105,11 +105,12 @@ export function DrawingCanvas({
 
   useEffect(() => cancelStream, [])
 
-  // A submitted stroke the server rejected: withdraw its live copy so other players don't keep seeing it.
+  // Once a submitted stroke settles, check it landed. If the server rejected it, withdraw its live copy so
+  // the other players don't keep seeing a stroke that was never drawn.
   useEffect(() => {
-    if (busy || !pending || strokes.length !== pending.count || withdrawn.current === pending.stroke) return
-    withdrawn.current = pending.stroke
-    streamPreview(null)
+    if (busy || !pending || settled.current === pending.stroke) return
+    settled.current = pending.stroke
+    if (strokes.length === pending.count) streamPreview(null)
   }, [busy, pending, strokes.length, streamPreview])
 
   function start(event: PointerEvent<SVGSVGElement>) {
@@ -152,9 +153,8 @@ export function DrawingCanvas({
     send(strokeMove(stroke))
   }
 
-  const localStroke = editable
-    ? (preview ?? (busy && pending?.count === strokes.length ? pending.stroke : null))
-    : remote
+  const submitting = busy && pending?.count === strokes.length ? pending.stroke : null
+  const localStroke = editable ? (preview ?? submitting) : remote
 
   return (
     <>

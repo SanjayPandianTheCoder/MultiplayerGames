@@ -1,0 +1,253 @@
+/* ---------- Grid Logic ---------- */
+.glGame {
+  --glThin: #34363f;
+  --glThick: #7a7e90;
+  --glCellBg: #1c1d23;
+  --glGivenBg: #23242c;
+  --glPeer: #262a34;
+  --glSame: #2d3a1f;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.glLayout {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .glLayout {
+    grid-template-columns: minmax(0, 460px) minmax(220px, 270px);
+    justify-content: start;
+    justify-items: stretch;
+    align-items: start;
+  }
+}
+
+.glBoard {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 460px);
+  background: var(--glThin);
+  border: 2px solid var(--glThick);
+  border-radius: 6px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Grid lines are borders: thin between cells, thick between the three-by-three boxes. With flex-basis 0 every
+   cell gets the same content width whatever its border. */
+.glRow {
+  display: flex;
+  border-bottom: 1px solid var(--glThin);
+}
+
+.glRow:nth-child(3),
+.glRow:nth-child(6) {
+  border-bottom: 3px solid var(--glThick);
+}
+
+.glRow:last-child {
+  border-bottom: 0;
+}
+
+.glSlot {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  border-right: 1px solid var(--glThin);
+}
+
+.glSlot:nth-child(3),
+.glSlot:nth-child(6) {
+  border-right: 3px solid var(--glThick);
+}
+
+/* Carries a thick vertical line across the thin row line below it. */
+.glSlot:nth-child(3)::after,
+.glSlot:nth-child(6)::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  bottom: -1px;
+  width: 3px;
+  height: 1px;
+  background: var(--glThick);
+}
+
+.glSlot:last-child {
+  border-right: 0;
+}
+
+.glCell,
+button.glCell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--glCellBg);
+  color: var(--info);
+  font-size: clamp(1rem, 5.6cqi, 1.6rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  touch-action: manipulation;
+  transition: background 0.12s;
+}
+
+/* Colour rules are scoped to the board so they outrank the global button hover colour. */
+.glBoard .glCell.entered {
+  color: var(--info);
+}
+
+.glBoard .glCell.given {
+  background: var(--glGivenBg);
+  color: var(--text);
+  font-weight: 800;
+}
+
+.glBoard .glCell.peer {
+  background: var(--glPeer);
+}
+
+.glBoard .glCell.same {
+  background: var(--glSame);
+}
+
+.glBoard .glCell.selected {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.glBoard .glCell.conflict {
+  color: var(--danger);
+}
+
+.glBoard .glCell.conflict:not(.given) {
+  background: #3a1d22;
+}
+
+.glBoard .glCell.selected.conflict {
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+
+.glCell:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -4px;
+}
+
+.glNotes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  font-size: clamp(0.5rem, 2.3cqi, 0.72rem);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.glNotes span {
+  display: grid;
+  place-items: center;
+}
+
+.glBoard.solved .glCell {
+  animation: glSolved 0.6s ease-out both;
+}
+
+.glBoard.solved .glCell.entered {
+  color: var(--accent);
+}
+
+.glBoard.still .glCell {
+  animation: none;
+  transition: none;
+}
+
+@keyframes glSolved {
+  0% {
+    filter: brightness(1);
+  }
+  40% {
+    filter: brightness(1.7);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glBoard .glCell {
+    animation: none;
+    transition: none;
+  }
+}
+
+.glControls {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 460px);
+}
+
+.glPad {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+}
+
+@media (min-width: 900px) {
+  .glPad {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .glPad button {
+    aspect-ratio: 1.3;
+  }
+}
+
+.glPad button {
+  min-height: 46px;
+  padding: 0;
+  font-size: 1.25rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+}
+
+.glPad.pencil button {
+  font-size: 0.95rem;
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.glPad button.done {
+  opacity: 0.45;
+}
+
+.glTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.glTools button {
+  flex: 1 1 auto;
+}
+
+.glHint {
+  margin: 0;
+}

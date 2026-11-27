@@ -55,6 +55,7 @@ public sealed class MatchService(
             State = engine.InitializeGame(players, room.Settings, now),
             Participants = players,
             Settings = room.Settings,
+            Bots = room.Players.Where(p => p.IsBot).Select(p => new SessionBot(p.Id, p.Bot!)).ToList(),
             Started = now,
             Updated = now,
         };
@@ -135,8 +136,13 @@ public sealed class MatchService(
         {
             session.State = engine.HandlePlayerDisconnected(session.State, user, DateTime.UtcNow);
             session.EndReason = reason;
+            if (engine.CalculateResult(session.State) != null) return Work.Applied;
+            var state = engine.Read(session.State);
+            var active = state.Players.Where((_, seat) => !state.Eliminated.Contains(seat)).ToArray();
+            // Bots never play on alone: once the last person leaves, the remaining bots take the match.
+            if (Array.TrueForAll(active, BotPlayers.IsBot)) session.ForceWinners = active;
             // An eliminated player who is not the last one leaves the room so they can play elsewhere.
-            if (engine.CalculateResult(session.State) == null) await db.Claims.DeleteOneAsync(tx, x => x.Id == user && x.Room == code);
+            else await db.Claims.DeleteOneAsync(tx, x => x.Id == user && x.Room == code);
             return Work.Applied;
         });
         await Publish(change);
@@ -148,7 +154,7 @@ public sealed class MatchService(
         var change = await Mutate(code, sessionId, (_, _, session, _) =>
         {
             session.EndReason = reason;
-            session.ForceEnd = true;
+            session.ForceWinners = [];
             return Task.FromResult(Work.Applied);
         });
         await Publish(change);
@@ -177,7 +183,7 @@ public sealed class MatchService(
 
             MatchResult? result = null;
             var outcome = engine.CalculateResult(session.State);
-            if (session.ForceEnd) result = await Finish(tx, session, room, new([], engine.Read(session.State).Scores));
+            if (session.ForceWinners != null) result = await Finish(tx, session, room, new(session.ForceWinners, engine.Read(session.State).Scores));
             else if (outcome != null) result = await Finish(tx, session, room, outcome);
 
             var replaced = await db.Sessions.ReplaceOneAsync(tx, x => x.Id == session.Id && x.Version == expected, session);
@@ -207,7 +213,8 @@ public sealed class MatchService(
         await db.Results.InsertOneAsync(tx, result);
 
         room.Status = RoomStatus.Completed;
-        room.Players = room.Players.ConvertAll(p => p with { Ready = false });
+        // A ready flag now means "wants a rematch"; bots always do.
+        room.Players = room.Players.ConvertAll(p => p with { Ready = p.IsBot });
         room.Version++;
         await db.Claims.DeleteManyAsync(tx, x => x.Room == room.Id);
         await db.Rooms.ReplaceOneAsync(tx, x => x.Id == room.Id, room);

@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from 'react'
 import { api, showError } from '../../../api/client'
-import { roomOperation, type RoomOperation } from '../../../api/rooms'
+import { addBot, roomOperation, type RoomOperation } from '../../../api/rooms'
 import { endpoint } from '../../../config/api'
 import { HUB_METHODS, type HubMethod } from '../../../config/hub'
 import { invokeHub, isHubConnected } from '../../../signalr/connection'
-import type { Settings } from '../../../types'
+import type { BotLevel, Settings } from '../../../types'
 
 interface CommandOptions {
   method: HubMethod
@@ -40,6 +40,8 @@ export function useRoomCommands(code: string, refresh: () => Promise<void>) {
       leave: () => run({ method: HUB_METHODS.leaveRoom, args: [], fallback: rest('leave') }),
       kick: (userId: string) =>
         run({ method: HUB_METHODS.kickPlayer, args: [userId], fallback: rest('kick', userId) }),
+      addBot: (level: BotLevel) =>
+        run({ method: HUB_METHODS.addBot, args: [level], fallback: () => addBot(code, level) }),
       transferHost: (userId: string) =>
         run({ method: HUB_METHODS.transferHost, args: [userId], fallback: rest('transfer', userId) }),
       updateSettings: (settings: Settings) =>

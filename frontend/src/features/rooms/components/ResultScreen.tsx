@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Clock3, Home, ListOrdered, Radio, RotateCcw, Sparkles, Trophy } from 'lucide-react'
+import { Bot, Clock3, Home, ListOrdered, Radio, RotateCcw, Sparkles, Trophy } from 'lucide-react'
 import { Avatar } from '../../../components/common/Avatar'
 import { ROUTES, paths } from '../../../config/routes'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
@@ -67,6 +67,8 @@ export function ResultScreen(props: Readonly<ResultScreenProps>) {
   const outcome = outcomeFor(result, me)
   const rematch = rematchState(room, me)
   const xp = result.xp?.[me]
+  // Matches with computer players are unranked practice, so the server awards no XP or stats.
+  const practice = result.players.some((player) => player.bot)
   const winners = result.players.filter((player) => result.winners.includes(player.id)).map((p) => p.name)
 
   useEffect(() => {
@@ -100,6 +102,11 @@ export function ResultScreen(props: Readonly<ResultScreenProps>) {
         {xp !== undefined && (
           <span>
             <Sparkles size={15} aria-hidden /> +{xp} XP
+          </span>
+        )}
+        {practice && (
+          <span>
+            <Bot size={15} aria-hidden /> Practice vs bots · no XP
           </span>
         )}
         <span>{result.reason}</span>

@@ -11,6 +11,7 @@ import { usePreferences } from '../../../stores/preferences'
 
 function connectionText(seat: GameSeat): string {
   if (seat.eliminated) return 'Left the match'
+  if (seat.bot) return `Bot · ${seat.bot}`
   return seat.online ? 'Connected' : 'Reconnecting…'
 }
 
@@ -46,7 +47,7 @@ export function PlayersPanel({ seats, me, scores }: Readonly<PlayersPanelProps>)
             <small className={seat.online ? 'muted' : 'warn'}>{connectionText(seat)}</small>
           </div>
           <strong>{scores[seat.seat] ?? 0}</strong>
-          {seat.id !== me && (
+          {seat.id !== me && !seat.bot && (
             <div className="rowActions">
               <button
                 type="button"

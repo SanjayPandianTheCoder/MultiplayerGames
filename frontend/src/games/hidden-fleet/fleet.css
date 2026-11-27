@@ -1,0 +1,109 @@
+.fleetGame {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  position: relative;
+}
+.fleetGame h2,
+.fleetGame h3,
+.fleetGame p {
+  margin: 0;
+}
+.fleetBoards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.fleetChart {
+  max-width: 28rem;
+  min-width: 0;
+}
+.fleetGrid {
+  display: grid;
+  grid-template-columns: 1rem repeat(8, minmax(0, 1fr));
+  gap: 2px;
+  align-items: center;
+  text-align: center;
+  margin: 0.5rem 0;
+}
+.fleetRow {
+  display: contents;
+}
+.fleetGrid .fleetCell {
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #427782;
+  border-radius: 3px;
+  background: #153b4b;
+  color: white;
+  font-weight: bold;
+}
+.fleetGrid .fleetCell:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.fleetGrid .occupied {
+  background: repeating-linear-gradient(135deg, #40636c 0 4px, #31535d 4px 8px);
+}
+.fleetGrid .selected {
+  outline: 2px solid #e6c467;
+  outline-offset: -3px;
+}
+.fleetGrid .hit,
+.fleetGrid .sunk {
+  color: #ffddad;
+  background: #75412c;
+}
+.fleetGrid .miss span {
+  display: inline-block;
+  animation: fleetSplash 0.28s ease-out;
+}
+.fleetGrid .hit span,
+.fleetGrid .sunk span {
+  display: inline-block;
+  animation: fleetStrike 0.32s ease-out;
+}
+.fleetGrid .sunk span {
+  animation-duration: 0.52s;
+}
+.fleetGame.still .fleetCell span {
+  animation: none;
+}
+.fleetStatus {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.fleetStatus span {
+  border: 1px solid currentColor;
+  border-radius: 0.3rem;
+  padding: 0 0.3rem;
+}
+.fleetGame [aria-pressed='true'] {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+@keyframes fleetSplash {
+  from {
+    transform: scale(2);
+    opacity: 0.35;
+  }
+}
+@keyframes fleetStrike {
+  from {
+    transform: scale(1.6) rotate(18deg);
+  }
+}
+@media (max-width: 800px) {
+  .fleetBoards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fleetGrid .fleetCell span {
+    animation: none;
+  }
+}

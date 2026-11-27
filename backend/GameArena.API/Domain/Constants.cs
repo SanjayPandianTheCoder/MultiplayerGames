@@ -131,3 +131,15 @@ public static class HubEvents
     public const string PresenceChanged = "PresenceChanged";
     public const string CatalogUpdated = "CatalogUpdated";
 }
+
+/// <summary>Computer players. Their ids carry a prefix that generated account ids (32 hex digits) never have.</summary>
+public static class BotPlayers
+{
+    public const string Prefix = "bot-";
+    public const string Avatar = "🤖";
+
+    /// <summary>Enough distinct names to fill the largest room.</summary>
+    public static readonly string[] Names = ["Byte", "Pixel", "Gizmo", "Sprocket", "Widget", "Nova", "Bolt", "Echo", "Cog", "Glitch"];
+
+    public static bool IsBot(string id) => id.StartsWith(Prefix, StringComparison.Ordinal);
+}

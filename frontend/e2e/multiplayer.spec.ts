@@ -87,8 +87,11 @@ test('Scribble.IO shares drawings across desktop and mobile and rotates artists'
     await host.mouse.move(bounds.x + 40, bounds.y + 40)
     await host.mouse.down()
     await host.mouse.move(bounds.x + 125, bounds.y + 90, { steps: 8 })
-    await host.mouse.up()
+    // The stroke streams to the other players while the pen is still down.
     const remoteCanvas = guest.getByRole('img', { name: 'Drawing canvas', exact: true })
+    await expect(remoteCanvas.locator('polyline')).toHaveCount(1)
+    await host.mouse.move(bounds.x + 200, bounds.y + 60, { steps: 4 })
+    await host.mouse.up()
     await expect(remoteCanvas.locator('polyline')).toHaveCount(1)
     await guest.reload()
     await expect(remoteCanvas.locator('polyline')).toHaveCount(1)
@@ -210,6 +213,114 @@ test('Number Guessing restores a locked secret and gives a final reply', async (
     await submit(guest, 'Guess', '1122')
     for (const page of [host, guest])
       await expect(page.getByRole('heading', { name: 'Draw', exact: true })).toBeVisible()
+  } finally {
+    await close()
+  }
+})
+
+test('Hidden Fleet plays a complete desktop and 360px match with private grids', async ({ browser }) => {
+  test.setTimeout(180000)
+  const { host, guest, close } = await twoPlayers(browser, { width: 360, height: 800 })
+  try {
+    await startPrivateMatch(host, guest, 'hidden-fleet')
+    const grid = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
+    const positions = async (page: Page, state: string) => {
+      const cells = grid(page, 'Your fleet').getByRole('button', { name: new RegExp(', ' + state) })
+      return cells.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')!.split(',')[0]))
+    }
+    for (const page of [host, guest]) {
+      await page.getByRole('button', { name: 'Shuffle', exact: true }).click()
+      await expect(page.getByRole('button', { name: 'Rotate', exact: true })).toBeEnabled()
+    }
+    const targets = await positions(guest, 'ship')
+    const guestWater = await positions(guest, 'water')
+    const hostWater = await positions(host, 'water')
+    expect(targets).toHaveLength(14)
+    for (const page of [host, guest]) await page.getByRole('button', { name: 'Confirm fleet' }).click()
+    for (const [i, cell] of [guestWater[0], ...targets].entries()) {
+      const target = grid(host, 'Enemy waters').getByRole('button', {
+        name: cell + ', not fired',
+        exact: true,
+      })
+      if (i === 0) {
+        await target.hover()
+        await expect(grid(guest, 'Your fleet').getByText('⌖', { exact: true })).toBeVisible()
+        expect(await guest.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+      }
+      await target.click()
+      if (i === targets.length) break
+      await expect(guest.getByRole('heading', { name: 'Your turn to fire' })).toBeVisible()
+      await guest.getByRole('button', { name: 'Your fleet', exact: true }).click()
+      await expect(
+        grid(guest, 'Your fleet').getByRole('button', {
+          name: cell + (i === 0 ? ', miss' : ', hit'),
+          exact: true,
+        }),
+      ).toBeVisible()
+      await guest.getByRole('button', { name: 'Enemy waters', exact: true }).click()
+      await grid(guest, 'Enemy waters')
+        .getByRole('button', { name: hostWater[i] + ', not fired', exact: true })
+        .click()
+    }
+    await expect(host.getByRole('heading', { name: 'Victory!' })).toBeVisible()
+    await expect(guest.getByRole('heading', { name: 'Defeat', exact: true })).toBeVisible()
+    await expect(grid(host, 'Enemy waters').getByRole('button', { name: /, sunk$/ })).toHaveCount(5)
+  } finally {
+    await close()
+  }
+})
+
+test('Drop Four streams the aimed column and finishes with a vertical four', async ({ browser }) => {
+  const { host, guest, close } = await twoPlayers(browser)
+  try {
+    await startPrivateMatch(host, guest, 'drop-four')
+    const column = (page: Page, n: number) => page.getByRole('button', { name: new RegExp(`^Column ${n},`) })
+
+    // The opener's aim is shown live as a ghost disc on the rival's grid.
+    await column(host, 4).hover()
+    await expect(guest.locator('.dropGhost.rival')).toHaveCount(1)
+
+    for (let i = 0; i < 3; i++) {
+      await column(host, 1).click()
+      await column(guest, 2).click()
+    }
+    await column(host, 1).click()
+    await expect(host.getByRole('heading', { name: 'Victory!' })).toBeVisible()
+    await expect(guest.getByRole('heading', { name: 'Defeat' })).toBeVisible()
+  } finally {
+    await close()
+  }
+})
+
+test('Hangman keeps the word secret until a 360px guesser solves it', async ({ browser }) => {
+  const { host, guest, close } = await twoPlayers(browser, MOBILE_VIEWPORT)
+  try {
+    await startPrivateMatch(host, guest, 'hangman')
+    const choice = host.getByRole('group', { name: 'Word choices' }).getByRole('button').first()
+    const word = (await choice.innerText()).trim().toUpperCase()
+    await expect(guest.getByRole('button', { name: word, exact: true })).toHaveCount(0)
+    await choice.click()
+
+    await expect(guest.getByRole('heading', { name: 'Your turn to guess' })).toBeVisible()
+    await expect(guest.getByText(word, { exact: true })).toHaveCount(0)
+    const feed = guest.getByRole('list', { name: 'Guesses' })
+
+    const hit = word[0]
+    await guest.getByRole('button', { name: `Letter ${hit}`, exact: true }).click()
+    await expect(feed).toContainText(`found ${hit}`)
+
+    const miss = [...'QXJZVKWYBF'].find((letter) => !word.includes(letter)) ?? 'Q'
+    await guest.keyboard.press(miss.toLowerCase())
+    await expect(feed).toContainText(`guessed ${miss}. Pop!`)
+    await expect(host.getByRole('img', { name: /of 6 balloons left/ })).toHaveAccessibleName(
+      '5 of 6 balloons left',
+    )
+
+    await guest.getByRole('button', { name: 'Solve the word' }).click()
+    await guest.getByRole('textbox', { name: 'Solve the word' }).fill(word.toLowerCase())
+    await guest.getByRole('button', { name: 'Solve', exact: true }).click()
+    await expect(guest.getByRole('heading', { name: 'Solved!' })).toBeVisible()
+    await expect(host.getByRole('heading', { name: 'Solved!' })).toBeVisible()
   } finally {
     await close()
   }

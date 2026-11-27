@@ -18,6 +18,12 @@ public static partial class Log
     [LoggerMessage(EventId = 1102, Level = LogLevel.Debug, Message = "Skipped scheduled operation: {Reason}")]
     public static partial void ScheduledOperationSkipped(ILogger logger, Exception error, string reason);
 
+    [LoggerMessage(EventId = 1103, Level = LogLevel.Debug, Message = "Bot {Bot} move in session {Session} was not applied: {Reason}")]
+    public static partial void BotMoveSkipped(ILogger logger, string bot, string session, string reason);
+
+    [LoggerMessage(EventId = 1104, Level = LogLevel.Warning, Message = "Bot {Bot} failed to choose a move in session {Session}")]
+    public static partial void BotFailed(ILogger logger, Exception error, string bot, string session);
+
     [LoggerMessage(EventId = 1200, Level = LogLevel.Error, Message = "Password reset email could not be sent")]
     public static partial void ResetMailFailed(ILogger logger, Exception error);
 

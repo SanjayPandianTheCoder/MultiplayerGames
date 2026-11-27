@@ -36,27 +36,28 @@ export function useGameActions(
   const inFlight = useRef(false)
 
   const submit = useCallback(
-    async (move: Move) => {
+    async (move: Move, followUp?: Move) => {
       const session = snapshot?.room.session
       if (inFlight.current || !snapshot || !session || snapshot.version === null) return
       inFlight.current = true
       setBusy(true)
-      const command: GameCommand = {
+      const baseCommand: Omit<GameCommand, 'actionId' | 'move'> = {
         room: code,
         session,
         version: snapshot.version,
-        actionId: newActionId(),
-        move,
       }
       try {
-        try {
-          await invokeHub(HUB_METHODS.submitGameAction, command)
-          if (move.kind !== 'stroke') playSound('move')
-        } catch (error) {
-          const fresh = await requestSnapshot(code)
-          apply(fresh)
-          if (!canRetry(snapshot, fresh) || fresh.version === null) throw error
-          await invokeHub(HUB_METHODS.submitGameAction, { ...command, version: fresh.version })
+        for (const action of followUp ? [move, followUp] : [move]) {
+          const command = { ...baseCommand, move: action, actionId: newActionId() }
+          try {
+            await invokeHub(HUB_METHODS.submitGameAction, command)
+            if (action.kind !== 'stroke') playSound('move')
+          } catch (error) {
+            const fresh = await requestSnapshot(code)
+            apply(fresh)
+            if (!canRetry(snapshot, fresh) || fresh.version === null) throw error
+            await invokeHub(HUB_METHODS.submitGameAction, { ...command, version: fresh.version })
+          }
         }
         apply(await requestSnapshot(code))
       } finally {
@@ -68,8 +69,8 @@ export function useGameActions(
   )
 
   const send = useCallback(
-    (move: Move) => {
-      submit(move).catch(showError)
+    (move: Move, followUp?: Move) => {
+      submit(move, followUp).catch(showError)
     },
     [submit],
   )

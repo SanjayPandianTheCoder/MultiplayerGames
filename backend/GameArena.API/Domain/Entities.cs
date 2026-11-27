@@ -50,6 +50,8 @@ public sealed class Catalog
     public bool Featured { get; set; } = true;
     public bool ComingSoon { get; set; }
     public bool Maintenance { get; set; }
+    /// <summary>Single-player game that runs entirely in the browser. It has no engine and never opens rooms.</summary>
+    public bool Solo { get; set; }
     public MatchSettings Defaults { get; set; } = new();
     public int Version { get; set; } = 1;
     public DateTime Created { get; set; } = DateTime.UtcNow;
@@ -59,7 +61,15 @@ public sealed class Catalog
     public bool Available => Enabled && !ComingSoon && !Maintenance;
 }
 
-public sealed record Seat(string Id, string Name, bool Ready = false, string Avatar = "");
+/// <summary>A room seat. <see cref="Bot"/> is the difficulty of a computer player, or null for a person.</summary>
+public sealed record Seat(string Id, string Name, bool Ready = false, string Avatar = "", string? Bot = null)
+{
+    [BsonIgnore, System.Text.Json.Serialization.JsonIgnore]
+    public bool IsBot => Bot != null;
+}
+
+/// <summary>A computer player in a session and the difficulty it plays at.</summary>
+public sealed record SessionBot(string Id, string Level);
 
 public sealed class Room
 {
@@ -98,10 +108,12 @@ public sealed class Session
     /// <summary>Version at which the current turn or round began. Commands older than this are out of order.</summary>
     public long PhaseVersion { get; set; }
     public string? EndReason { get; set; }
+    /// <summary>Computer players seated in this match. The bot driver only polls sessions that have some.</summary>
+    public List<SessionBot> Bots { get; set; } = [];
 
-    /// <summary>Transient flag: end the match now with no winners.</summary>
+    /// <summary>Transient: end the match now with these winners (empty = no winners) instead of asking the engine.</summary>
     [BsonIgnore]
-    public bool ForceEnd { get; set; }
+    public string[]? ForceWinners { get; set; }
 }
 
 public sealed record MatchResult(

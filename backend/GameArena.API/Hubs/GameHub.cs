@@ -75,6 +75,7 @@ public sealed class GameHub(
     public Task UpdateRoomSettings(string code, MatchSettings settings) => rooms.UpdateSettings(UserId, code, settings);
     public Task StartGame(string code) => rooms.Start(UserId, code);
     public Task KickPlayer(string code, string userId) => rooms.Kick(UserId, code, userId);
+    public Task AddBot(string code, string level) => rooms.AddBot(UserId, code, level);
     public Task TransferHost(string code, string userId) => rooms.TransferHost(UserId, code, userId);
     public Task RequestRematch(string code) => rooms.Rematch(UserId, code);
     public Task AcceptRematch(string code) => rooms.Rematch(UserId, code);

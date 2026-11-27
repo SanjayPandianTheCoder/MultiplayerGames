@@ -55,7 +55,7 @@ function FilterBar({ games, filters, onChange }: Readonly<FilterBarProps>) {
         <option value={ANY}>Any size</option>
         {playerCountsOf(games).map((count) => (
           <option key={count} value={count}>
-            {count} players
+            {count === 1 ? 'Single player' : `${count} players`}
           </option>
         ))}
       </select>

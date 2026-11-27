@@ -1,0 +1,131 @@
+/* ---------- Drop Four ---------- */
+.dropDesktop,
+.dropMobile {
+  --disc-0: #ff8a6b;
+  --disc-0-edge: #c9573c;
+  --disc-1: #7cc4ff;
+  --disc-1-edge: #3d8fd1;
+  --drop-frame: #1e2a5c;
+  --drop-frame-edge: #2e3d80;
+  --drop-hole: #101114;
+}
+
+.dropMobile .boardStage {
+  margin: 8px 0 14px;
+}
+
+.dropGrid {
+  display: grid;
+  gap: clamp(3px, 1vw, 8px);
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: clamp(6px, 1.6vw, 12px);
+  border: 2px solid var(--drop-frame-edge);
+  border-radius: 18px;
+  background: var(--drop-frame);
+}
+
+.dropColumn {
+  display: grid;
+  /* Override the global button centring, which would shrink the slot track to zero width. */
+  grid-template-columns: 1fr;
+  justify-content: stretch;
+  align-content: stretch;
+  align-items: stretch;
+  gap: clamp(3px, 1vw, 8px);
+  min-width: 0;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+}
+
+.dropColumn:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.dropColumn.aimed,
+.dropColumn:focus-visible {
+  border-color: var(--accent);
+  background: #ffffff0d;
+  outline: none;
+}
+
+.dropColumn.rivalAimed {
+  border-color: #ffffff40;
+  border-style: dashed;
+}
+
+.dropSlot {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--drop-hole);
+  box-shadow: inset 0 3px 6px #0009;
+}
+
+.dropDisc,
+.dropGhost {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+}
+
+.dropDisc.seat0,
+.dropGhost.seat0 {
+  background: var(--disc-0);
+  box-shadow: inset 0 -4px 0 var(--disc-0-edge);
+}
+
+/* Seat 1 discs carry an inner ring so the two sides differ by shape as well as colour. */
+.dropDisc.seat1,
+.dropGhost.seat1 {
+  background: var(--disc-1);
+  box-shadow:
+    inset 0 -4px 0 var(--disc-1-edge),
+    inset 0 0 0 5px var(--disc-1),
+    inset 0 0 0 8px var(--disc-1-edge);
+}
+
+.dropGhost {
+  opacity: 0.4;
+}
+
+.dropGhost.rival {
+  opacity: 0.25;
+}
+
+.dropSlot.latest .dropDisc {
+  outline: 2px solid #ffffffb3;
+  outline-offset: 2px;
+}
+
+.dropSlot.winning .dropDisc {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  filter: drop-shadow(0 0 8px #c0f658aa);
+}
+
+.dropBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.dropBadge .dropDisc {
+  position: relative;
+  inset: auto;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .dropGrid {
+    width: min(100%, 75vh);
+  }
+}

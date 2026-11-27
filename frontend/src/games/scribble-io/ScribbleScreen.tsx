@@ -48,9 +48,7 @@ function DrawingTurn(props: Readonly<GameScreenProps>) {
       if (round !== view.round || seat !== board.drawer) return
       const points = move?.kind === 'stroke' ? move.board : undefined
       setLive(
-        points?.length
-          ? { stroke: { style: move?.value ?? 0, points }, count: board.strokes.length }
-          : null,
+        points?.length ? { stroke: { style: move?.value ?? 0, points }, count: board.strokes.length } : null,
       )
     },
     drawing && !artist,

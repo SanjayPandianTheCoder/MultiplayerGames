@@ -1,0 +1,52 @@
+/* ---------- Hangman (solo) ---------- */
+.hsGame {
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.hsFeedback {
+  min-height: 1.4em;
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+  color: var(--info);
+}
+
+.hsHint {
+  margin: 0;
+  text-align: center;
+}
+
+.hsSolved {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 16px;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
+.hsSolved h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--accent);
+}
+
+.hsSolved p {
+  margin: 0;
+}
+
+@media (max-width: 420px) {
+  .hsGame {
+    padding: 12px;
+  }
+
+  .hsGame .hangKey {
+    min-height: 44px;
+  }
+}

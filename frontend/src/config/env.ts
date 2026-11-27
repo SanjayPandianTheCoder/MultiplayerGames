@@ -24,16 +24,16 @@ export interface AppEnv {
   reconnectDelays: number[]
 }
 
-// export const env: AppEnv = {
-//   brand: text(import.meta.env.VITE_BRAND, 'GameArena'),
-//   apiBaseUrl: text(import.meta.env.VITE_API_BASE_URL, '/api'),
-//   hubUrl: text(import.meta.env.VITE_HUB_URL, '/hub'),
-//   reconnectDelays: parseDelays(import.meta.env.VITE_DEFAULT_RECONNECT_DELAYS),
-// }
-
 export const env: AppEnv = {
   brand: text(import.meta.env.VITE_BRAND, 'GameArena'),
-  apiBaseUrl: 'https://arenasite.runasp.net/api',
-  hubUrl: 'https://arenasite.runasp.net/hub',
+  apiBaseUrl: 'https://localhost:57861/api',
+  hubUrl: 'https://localhost:57861/hub',
   reconnectDelays: parseDelays(import.meta.env.VITE_DEFAULT_RECONNECT_DELAYS),
 }
+
+// export const env: AppEnv = {
+//   brand: text(import.meta.env.VITE_BRAND, 'GameArena'),
+//   apiBaseUrl: 'https://arenasite.runasp.net/api',
+//   hubUrl: 'https://arenasite.runasp.net/hub',
+//   reconnectDelays: parseDelays(import.meta.env.VITE_DEFAULT_RECONNECT_DELAYS),
+// }

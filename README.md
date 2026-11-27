@@ -1,6 +1,6 @@
 # GameArena
 
-A real-time multiplayer gaming platform with a React and TypeScript client, an ASP.NET Core 8 API, an authenticated SignalR hub, and MongoDB. Games include Scribble.IO, a drawing and guessing game for 2–6 players, along with Tic Tac Toe, Bingo, Penalty Shootout, Number Guessing, and Word Ladder. The platform supports quick play, public and private rooms, reconnection, friends, chat, leaderboards, progression, and an admin portal.
+A real-time multiplayer gaming platform with a React and TypeScript client, an ASP.NET Core 8 API, an authenticated SignalR hub, and MongoDB. Games include Scribble.IO, a drawing and guessing game for 2–6 players, Hangman, a word-guessing game for 2–6 players, and Drop Four, a four-in-a-row duel, along with Tic Tac Toe, Bingo, Penalty Shootout, Number Guessing, and Word Ladder. The platform supports quick play, public and private rooms, reconnection, friends, chat, leaderboards, progression, and an admin portal.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for decisions, the database schema, the engine contract and the REST and SignalR contracts.
 

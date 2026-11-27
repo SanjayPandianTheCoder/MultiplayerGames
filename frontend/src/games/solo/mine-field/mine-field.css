@@ -1,0 +1,179 @@
+/* ---------- Mine Field ---------- */
+.mfGame {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.mfTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mfTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Only the board scrolls if a very narrow screen can't fit it; the page never does. */
+.mfScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.mfBoard {
+  --mfGap: #0b1418;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, calc(var(--cols) * 36px + 8px));
+  min-width: calc(var(--cols) * 20px);
+  padding: 3px;
+  background: var(--mfGap);
+  border: 1px solid #2b4650;
+  border-radius: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.mfRow {
+  display: flex;
+}
+
+.mfSlot {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mfCell,
+button.mfCell {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--mfGap);
+  border-radius: 5px;
+  background: linear-gradient(150deg, #4b7280 0%, #33525d 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 -2px 0 rgb(0 0 0 / 0.25);
+  color: var(--text);
+  font-size: clamp(0.72rem, calc(100cqi / var(--cols) * 0.52), 1.25rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+.mfCell svg {
+  width: 62%;
+  height: 62%;
+}
+
+.mfBoard.ready .mfCell.hidden:hover,
+.mfBoard.playing .mfCell.hidden:hover {
+  filter: brightness(1.2);
+}
+
+.mfCell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  position: relative;
+  z-index: 1;
+}
+
+.mfBoard .mfCell.number {
+  background: #15232a;
+  box-shadow: none;
+  border-radius: 3px;
+  animation: mfOpen 0.18s ease-out;
+}
+
+.mfBoard .mfCell.flag {
+  color: var(--warn);
+}
+
+.mfBoard .mfCell.mine {
+  background: #1b252b;
+  box-shadow: none;
+  color: #c7d3da;
+}
+
+.mfBoard .mfCell.exploded {
+  background: var(--danger);
+  box-shadow: none;
+  color: #2a0c10;
+}
+
+.mfBoard .mfCell.wrongFlag {
+  background: #3a1d22;
+  color: var(--danger);
+}
+
+.mfBoard.won .mfCell.flag {
+  color: var(--accent);
+}
+
+/* Number colours: distinct hues that stay readable on the dark revealed tiles. */
+.mfBoard .mfCell.n1 {
+  color: #7cc4ff;
+}
+.mfBoard .mfCell.n2 {
+  color: #9fe870;
+}
+.mfBoard .mfCell.n3 {
+  color: #ff8f7a;
+}
+.mfBoard .mfCell.n4 {
+  color: #c79bff;
+}
+.mfBoard .mfCell.n5 {
+  color: #ffb84d;
+}
+.mfBoard .mfCell.n6 {
+  color: #5fe0d0;
+}
+.mfBoard .mfCell.n7 {
+  color: #ff7aa8;
+}
+.mfBoard .mfCell.n8 {
+  color: #d8dce2;
+}
+
+@keyframes mfOpen {
+  from {
+    transform: scale(0.82);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.mfBoard.still .mfCell {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mfBoard .mfCell {
+    animation: none;
+    transition: none;
+  }
+}
+
+.mfHint {
+  margin: 0;
+}

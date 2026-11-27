@@ -59,7 +59,7 @@ public interface IGameEngine {
 }
 ```
 
-`Engine<TState>` implements the plumbing. A game implements `Setup`, `Play`, `Expire`, `View` and optionally `OnForfeit`, `Seconds`, `Validate`. Engines are registered with `AddSingleton<IGameEngine, T>()` and resolved by `Key` through `GameRegistry`. Commands carry the snapshot version they were made against. The server accepts them when `phaseVersion <= version <= current`, so simultaneous moves in the same phase (Bingo setup, penalty choices) do not conflict, while moves made against an earlier turn are rejected as out of order.
+`Engine<TState>` implements the plumbing. A game implements `Setup`, `Play`, `Expire`, `View` and optionally `OnForfeit`, `Seconds`, `Validate`, `IsPreviewable` (moves that may be streamed live through `StreamMove`) and `RestartsTimer` (restart the deadline after a move that keeps the same turn). Engines are registered with `AddSingleton<IGameEngine, T>()` and resolved by `Key` through `GameRegistry`. Commands carry the snapshot version they were made against. The server accepts them when `phaseVersion <= version <= current`, so simultaneous moves in the same phase (Bingo setup, penalty choices) do not conflict, while moves made against an earlier turn are rejected as out of order.
 
 `MatchSettings` keys (JSON camelCase): `seconds`, `bestOf`, `attempts`, `setupSeconds`, `suddenDeath`.
 `SettingOption`: `{ key, label, values: (number|boolean)[], unit? }`. The catalog response embeds the engine's options as `options`, so the client renders room settings generically.
@@ -70,7 +70,28 @@ public interface IGameEngine {
 |---|---|
 | tic-tac-toe | `{ cells: int[9] (0 empty, 1 = seat 0, 2 = seat 1), starter, line: int[], symbols: ['X'\|'O', 'X'\|'O'] }` (X is always the round's starter) |
 | bingo | `{ cells: int[25] (own board only), confirmed: bool[], called: int[] (ordered), lines: int[][] (own completed lines as cell indexes) }` |
+| drop-four | `{ cells: int[42] (7×6 row-major, row 0 at the top; 0 empty, 1 = seat 0, 2 = seat 1), columns: 7, rows: 6, starter, line: int[] (winning cells), lastCell, columnsFull: bool[7] }`. Move `{ kind: 'drop', value: column }`; the player to move may stream it as a preview to show where they are aiming. |
+| hangman | `{ phase: 'choose'\|'guess'\|'reveal', setter, totalTurns, choices: string[] (setter only), word: string\|null (setter, or everyone after the reveal), pattern ('_' for unguessed letters), guessed, wrong, livesLeft, maxLives, log: { seat, kind: 'letter'\|'solve'\|'timeout'\|'setter', text, correct, points }[], canSolve, ending: 'solved'\|'failed'\|'skipped'\|null }`. `turn` is the guessing seat (-1 choosing, -2 reveal). Moves `choose` (value), `letter` (text), `solve` (text). |
 | penalty-shootout | `{ locked, opponentLocked, taken: int[2], history: Kick[], lastKick?: Kick, suddenDeath }` with `Kick = { shooter, shot, save, goal }` (zones 0–5: TL, TC, TR, BL, BC, BR; -1 = no choice). `turn` is the shooter seat. |
+
+## Computer players
+
+Hosts of private and public rooms can fill open seats with bots (`POST rooms/{code}/bots`). A bot is a room seat with a `bot-` id, a difficulty and no account or room claim. It is always ready and always shown online.
+
+- **Strategies** live in `GameArena.Games/Bots`, one `Bot<TState>` per game, registered with `AddSingleton<IGameBot, T>()` and resolved through `BotRegistry`. `Decide` returns the bot's next move or null. A strategy only uses what its own seat's view exposes: public state plus its own board, secret or word. It never reads an opponent's hidden data. Tests check that Hangman and Hidden Fleet decisions don't depend on the hidden word or layout. Difficulty sets search depth (Drop Four), how much the bot remembers (Number Guessing), whether it uses the word list (Hangman) and how often it plays a casual move instead of its best one.
+- **Driver**: `BotService` runs on the `DeadlineService` tick. For each unfinished session with `bots`, a bot whose thinking pause has passed (0.9–2.3 s after the last change, always at least 1.5 s before the deadline) submits its move through `MatchService.Act` like a person, so versioning, idempotency and events are unchanged. Nothing is held in memory, so bots carry on after a restart.
+- **Lifecycle**: bots never host or keep a room open. When the last person leaves a waiting room it closes. When the last person leaves a match, the remaining bots win it. Bots are always ready for a rematch.
+- **Unranked**: a result with any bot awards no XP, statistics, leaderboard rows or achievements, so easy bots can't be farmed.
+- Every game has a bot except Scribble.IO, which needs a person to draw.
+- **Play vs computer**: `POST rooms/practice` opens a private room, seats bots of one level in every other seat, readies the caller and starts the match. It runs the ordinary room operations in sequence, so all their rules still apply.
+
+## Solo games
+
+Single-player games run entirely in the browser. They have catalog entries with `solo: true`, `min = max = 1` and no modes, so they appear in Explore and the admin portal and can be hidden or paused like any other game. They have no engine, so the server never opens rooms for them, and `Seeder.EnsureEnginesInstalled` skips them.
+
+- `src/games/solo/registry.ts` maps a slug to a lazily loaded page rendered at `/games/:slug/solo`. That covers the solo-only games (Daily Five, Word Scramble, Number Merge, Grid Logic, Mine Field, Memory Match, Sequence Recall, Toggle Grid) and the solo modes of Hangman, Word Ladder and Number Guessing. The page checks the catalog for availability first. Guests can play.
+- `meta.ts` declares each game's personal-best modes and whether higher or lower is better. `records.ts` stores bests and daily results in localStorage on this device only.
+- Daily puzzles use `dailyRandom(game, date)`, a seeded generator keyed by the UTC date, so every player gets the same puzzle without a server round trip.
 
 ## REST API (all under `/api`, JSON camelCase, errors `{ error: string }` with an HTTP status)
 
@@ -89,6 +110,8 @@ Authentication: `POST auth/register|login|refresh|logout|forgot-password|reset-p
 | `GET rooms/{code}` (member) | `Snapshot` |
 | `GET rooms/{code}/chat` (member) | `ChatMessage[]` (last 50) |
 | `PATCH rooms/{code}/settings` (host, waiting) | 204 |
+| `POST rooms/practice` `{ game, capacity, level, settings? }` | `Room`, already `Playing`, with bots in every seat but the caller's |
+| `POST rooms/{code}/bots` `{ level: Easy\|Medium\|Hard }` (host, waiting, Private/Public, game with a bot) | `Room`. Remove a bot with `kick`. |
 | `POST rooms/{code}/{op}?target=` op ∈ `leave, ready, unready, start, transfer, kick, rematch, surrender` | 204 |
 | `GET matches/active` | `{ id: userId, room } \| null` |
 | `GET matches/history?game=&result=Victory\|Defeat\|Draw\|Cancelled&mode=&from=&to=&page=` | `Paged<Result>` |
@@ -117,9 +140,9 @@ Shapes:
 ```ts
 Game = { id, slug, name, shortDescription, description, category, rules, howToPlay, art, banner,
          min, max, playerCounts: number[], minutes, order, modes: ('Quick'|'Private'|'Public')[], defaults: Settings,
-         options: SettingOption[], visible, enabled, featured, comingSoon, maintenance, available,
+         options: SettingOption[], visible, enabled, featured, comingSoon, maintenance, available, bots, solo,
          version, created, updated }
-Seat = { id, name, avatar, ready }
+Seat = { id, name, avatar, ready, bot?: 'Easy'|'Medium'|'Hard'|null }
 Room = { id, game, host, players: Seat[], capacity, mode, status: 'Waiting'|'Playing'|'Completed'|'Closed',
          settings, session, version, created }
 Snapshot = { room, version: number|null, game: GameView|null, result: Result|null,
@@ -147,12 +170,14 @@ Client → server (every method checks membership and permissions on the server 
 | `UpdateRoomSettings` | code, settings | |
 | `StartGame` | code | |
 | `SubmitGameAction` | `{ room, session, version, actionId (uuid), move: { kind, value?, board? } }` | |
+| `StreamMove` | `{ room, session, move: Move \| null }` (a move still in progress, such as a Scribble.IO stroke being drawn; `null` withdraws it) | (sent without awaiting; own rate limit of 250 per 10 s) |
 | `SendChatMessage` | code, message | |
 | `SendReaction` | code, emoji (👍 👏 😂 😮 🔥 😢 🎉 ❤️) | |
 | `InvitePlayer` | code, userId | |
 | `RequestRematch` / `AcceptRematch` | code | |
 | `Surrender` | code | |
 | `KickPlayer` / `TransferHost` | code, userId | |
+| `AddBot` | code, level (`Easy`, `Medium`, `Hard`) | |
 | `SetAway` | away | |
 
 Server → client:
@@ -169,6 +194,7 @@ Server → client:
 | `TurnChanged` | `{ room, turn, round }` | room group |
 | `TimerUpdated` | `{ room, deadline, serverTime }` | room group |
 | `GameActionRejected` | `{ room, actionId, reason }` | caller |
+| `MovePreviewed` | `{ room, session, round, seat, move \| null }` | room group except the sender |
 | `PlayerDisconnected` | `{ room, playerId, graceUntil }` | room group |
 | `PlayerReconnected` | `{ room, playerId }` | room group |
 | `GameEnded` | `{ room, session, winners, reason }` | room group |

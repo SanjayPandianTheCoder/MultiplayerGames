@@ -34,6 +34,8 @@ public sealed class ProgressionService(Database db)
         var earned = new Dictionary<string, int>();
         if (result.Game == "word-ladder") return earned;
         if (EndReasons.IsVoid(result.Reason)) return earned;
+        // Matches with computer players are unranked practice; otherwise easy bots would be an XP farm.
+        if (Array.Exists(result.Players, p => p.IsBot)) return earned;
         var rules = await db.Settings();
 
         foreach (var player in result.Players)

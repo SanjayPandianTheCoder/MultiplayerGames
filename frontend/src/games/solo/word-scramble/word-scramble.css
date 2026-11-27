@@ -1,0 +1,137 @@
+/* ---------- Word Scramble ---------- */
+.wsGame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+.wsIntro {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 12px 4px;
+  text-align: center;
+}
+
+.wsIntro p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--muted);
+}
+
+.wsLow {
+  color: var(--danger);
+}
+
+.wsLives {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.wsLives .wsFull {
+  color: var(--danger);
+  fill: var(--danger);
+}
+
+.wsLives .wsLost {
+  color: var(--border-strong);
+}
+
+.wsTiles {
+  display: flex;
+  justify-content: center;
+  gap: clamp(4px, 1.5vw, 8px);
+  padding: 16px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+}
+
+.wsTile {
+  flex: 0 1 54px;
+  min-width: 0;
+  height: 56px;
+  padding: 0;
+  border: 2px solid #4a4f9a;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, #2f3570, #232856);
+  color: var(--text);
+  font-size: clamp(1.2rem, 5vw, 1.6rem);
+  font-weight: 800;
+  box-shadow: 0 3px 0 #151935;
+}
+
+.wsTile.wsUsed:disabled {
+  opacity: 0.25;
+  box-shadow: none;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wsTiles.wsDeal .wsTile {
+    animation: wsDealIn 0.3s ease both;
+  }
+
+  .wsTiles.wsDeal .wsTile:nth-child(2) {
+    animation-delay: 30ms;
+  }
+
+  .wsTiles.wsDeal .wsTile:nth-child(3) {
+    animation-delay: 60ms;
+  }
+
+  .wsTiles.wsDeal .wsTile:nth-child(4) {
+    animation-delay: 90ms;
+  }
+
+  .wsTiles.wsDeal .wsTile:nth-child(n + 5) {
+    animation-delay: 120ms;
+  }
+}
+
+@keyframes wsDealIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) rotate(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.wsAnswer {
+  display: flex;
+  gap: 8px;
+}
+
+.wsAnswer input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wsActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.wsActions button {
+  min-height: 44px;
+}
+
+.wsFeedback {
+  min-height: 1.4em;
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+  color: var(--info);
+}

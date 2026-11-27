@@ -1,0 +1,41 @@
+.rankingGame {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.rankingGame h2,
+.rankingGame p {
+  margin: 0;
+}
+.rankingOrder {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.rankingOrder li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem;
+  border: 1px solid currentColor;
+  border-radius: 0.7rem;
+}
+.rankingOrder strong {
+  flex: 1;
+}
+.rankingOrder li > span {
+  display: flex;
+}
+.rankingPosition {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+.rankingReveal summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.rankingReveal p {
+  margin: 0.65rem 0;
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="A square board of four rounded pads, teal with a circle, coral with a triangle, violet with a square and gold with a diamond; the coral pad glows and sends out sound waves while a dotted trail of coloured dots shows the sequence so far">
+<defs><linearGradient id="bg" x2=".9" y2="1"><stop stop-color="#191343"/><stop offset=".55" stop-color="#3b2a7c"/><stop offset="1" stop-color="#0f4b5c"/></linearGradient><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#fff" opacity=".18"/></pattern><filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="16"/></filter><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="10"/></filter><radialGradient id="lit" cx="35%" cy="30%" r="80%"><stop stop-color="#ffd9cc"/><stop offset=".45" stop-color="#ff9d80"/><stop offset="1" stop-color="#f06a45"/></radialGradient></defs>
+<rect width="800" height="420" fill="url(#bg)"/><path fill="url(#dots)" d="M0 0h230L0 190zM800 420H570l230-200z"/><path d="M0 250 330 0h110L0 330zM480 420 800 170v80L590 420z" fill="#c9b6ff" opacity=".08"/>
+<rect x="290" y="104" width="232" height="232" rx="36" fill="#08061a" opacity=".5" filter="url(#shadow)"/>
+<rect x="284" y="94" width="232" height="232" rx="36" fill="#241d4f" stroke="#6b5cc4" stroke-width="3"/><rect x="296" y="106" width="208" height="208" rx="28" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
+<rect x="298" y="108" width="95" height="95" rx="22" fill="#1f5a55" stroke="#3ad6b5" stroke-width="3"/>
+<rect x="407" y="108" width="95" height="95" rx="22" fill="#ff8a6b" opacity=".85" filter="url(#glow)"/>
+<rect x="407" y="108" width="95" height="95" rx="22" fill="url(#lit)" stroke="#fff" stroke-width="3"/>
+<rect x="298" y="217" width="95" height="95" rx="22" fill="#45386f" stroke="#b48cff" stroke-width="3"/>
+<rect x="407" y="217" width="95" height="95" rx="22" fill="#5a4a2a" stroke="#f5c451" stroke-width="3"/>
+<circle cx="345.5" cy="155.5" r="22" fill="none" stroke="#7ff0d6" stroke-width="6"/>
+<path d="M454.5 130 479 176H430z" fill="#fff" fill-opacity=".35" stroke="#3a1408" stroke-width="6" stroke-linejoin="round"/>
+<rect x="325" y="244" width="41" height="41" rx="4" fill="none" stroke="#d6c2ff" stroke-width="6"/>
+<path d="M454.5 238 478 264.5 454.5 291 431 264.5z" fill="none" stroke="#ffe08a" stroke-width="6" stroke-linejoin="round"/>
+<g fill="none" stroke="#ffb59f" stroke-linecap="round"><path d="M538 125Q556 155 538 185" stroke-width="5" opacity=".9"/><path d="M562 105Q594 155 562 205" stroke-width="5" opacity=".6"/><path d="M586 85Q632 155 586 225" stroke-width="5" opacity=".35"/></g>
+<path d="M72 352C110 330 128 300 150 286S190 250 206 222 236 178 262 168" fill="none" stroke="#e5dcff" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+<g stroke="#fff" stroke-opacity=".6" stroke-width="2"><circle cx="72" cy="352" r="11" fill="#3ad6b5"/><circle cx="150" cy="286" r="13" fill="#ff8a6b"/><circle cx="206" cy="222" r="15" fill="#b48cff"/><circle cx="262" cy="168" r="17" fill="#ff8a6b"/></g>
+<g fill="#08061a" opacity=".35"><rect x="620" y="300" width="22" height="22" rx="6"/><rect x="650" y="300" width="22" height="22" rx="6"/><rect x="680" y="300" width="22" height="22" rx="6"/><rect x="710" y="300" width="22" height="22" rx="6"/></g>
+<g><rect x="620" y="296" width="22" height="22" rx="6" fill="#3ad6b5"/><rect x="650" y="296" width="22" height="22" rx="6" fill="#ff8a6b"/><rect x="680" y="296" width="22" height="22" rx="6" fill="#b48cff"/><rect x="710" y="296" width="22" height="22" rx="6" fill="#4a3f7a" stroke="#f5c451" stroke-width="2" stroke-dasharray="3 3"/></g>
+<path d="M120,96q13 0 13 -13q0 13 13 13q-13 0 -13 13q0 -13 -13 -13" fill="#f6deff"/><path d="M668,70q10 0 10 -10q0 10 10 10q-10 0 -10 10q0 -10 -10 -10" fill="#d0e4ff"/><path d="M700,206q8 0 8 -8q0 8 8 8q-8 0 -8 8q0 -8 -8 -8" fill="#f6deff"/><path d="M330,372q11 0 11 -11q0 11 11 11q-11 0 -11 11q0 -11 -11 -11" fill="#d0e4ff"/>
+</svg>

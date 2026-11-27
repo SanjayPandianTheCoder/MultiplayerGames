@@ -1,0 +1,124 @@
+/* ---------- Solo games: shared frame ---------- */
+.soloPage {
+  display: grid;
+  gap: 16px;
+}
+
+.soloPage .heading {
+  margin-bottom: 0;
+}
+
+.soloModes {
+  margin-bottom: 0;
+  flex-wrap: wrap;
+}
+
+.soloModes button {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 0.82rem;
+}
+
+.soloBests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.soloBests li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #3b3216;
+  color: var(--warn);
+}
+
+.soloBests b {
+  color: var(--text);
+}
+
+.soloBestList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.soloBestList div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+}
+
+.soloBestList dt {
+  color: var(--muted);
+}
+
+.soloBestList dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.soloStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.soloStats div {
+  min-width: 84px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+}
+
+.soloStats dt {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.soloStats dd {
+  margin: 2px 0 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.soloResult {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 16px;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+}
+
+.soloResult h2 {
+  margin: 0;
+}
+
+.soloNewBest {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 700;
+  color: var(--warn);
+}
+
+.soloPage .backLink {
+  justify-self: start;
+}

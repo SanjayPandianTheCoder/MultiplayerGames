@@ -1,6 +1,7 @@
 using GameArena.API.Domain;
 using GameArena.API.Infrastructure;
 using GameArena.Games;
+using GameArena.Games.Bots;
 using MongoDB.Driver;
 
 namespace GameArena.API.Services;
@@ -31,21 +32,24 @@ public sealed record GameView(
     bool Maintenance,
     bool Available,
     bool Installed,
+    bool Bots,
+    bool Solo,
     int Version,
     DateTime Created,
     DateTime Updated);
 
 /// <summary>Catalog queries and the backend-enforced availability rules for new rooms and matches.</summary>
-public sealed class CatalogService(Database db, GameRegistry registry)
+public sealed class CatalogService(Database db, GameRegistry registry, BotRegistry bots)
 {
     public GameView View(Catalog game)
     {
-        bool installed = registry.Contains(game.Id);
+        // Solo games run in the browser, so they count as installed without a server engine.
+        bool installed = registry.Contains(game.Id) || game.Solo;
         return new(
             game.Id, game.Id, game.Name, game.ShortDescription, game.Description, game.Category, game.Rules,
             game.HowToPlay, game.Art, game.Banner, game.Min, game.Max, game.PlayerCounts, game.Minutes, game.Order,
             game.Modes, game.Defaults, registry.OptionsFor(game.Id), game.Visible, game.Enabled, game.Featured,
-            game.ComingSoon, game.Maintenance, game.Available && installed, installed, game.Version, game.Created,
+            game.ComingSoon, game.Maintenance, game.Available && installed, installed, bots.Supports(game.Id), game.Solo, game.Version, game.Created,
             game.Updated);
     }
 
