@@ -1,0 +1,16 @@
+node_modules/
+dist/
+bin/
+obj/
+.tools/
+.local/
+.env
+.env.local
+.env.*.local
+!.env.example
+TestResults/
+playwright-report/
+test-results/
+.vs/
+.local/
+.tools/

@@ -1,0 +1,201 @@
+# GameArena architecture
+
+GameArena is a single ASP.NET Core 8 (LTS) host that serves the REST API, the authenticated SignalR hub and the compiled React client from one origin. MongoDB (replica set or Atlas, because transactions are required) is the durable source of truth. In development Vite serves the client and proxies `/api` and `/hub` to the host.
+
+## Architectural decisions
+
+| Decision | Reason |
+|---|---|
+| Two backend assemblies: `GameArena.Games` (pure rules, no I/O) and `GameArena.API` (layered folders `Domain`, `Infrastructure`, `Services`, `Hubs`, `Endpoints`, `BackgroundServices`) | Game rules stay isolated and unit-testable. The platform layers are separated by folder and namespace, which keeps the solution small while preserving the dependency direction Endpoints/Hubs → Services → Infrastructure → Domain. |
+| Minimal API endpoint groups instead of MVC controllers | One file per resource, same OpenAPI output, less ceremony. |
+| One SignalR hub (`/hub`, `GameHub`) with typed method and event names | The browser keeps one WebSocket across layout switches and page changes. Lobby, game, presence and notification traffic are separated by method name and SignalR groups instead of by hub. |
+| Clients receive *signals* about room changes and pull a personalised snapshot | Private state (Bingo boards, penalty choices) is never placed in a broadcast. Each member fetches `GET /api/rooms/{code}` or invokes `RequestGameState`, and the engine projects only that member's view. |
+| Engine state is stored as JSON inside `gameSessions.state` | Each engine owns its strongly typed state class. The platform persists it without knowing its shape. |
+| Optimistic concurrency on `gameSessions.version` plus unique `gameActions._id` (`session/actor/actionId`) inside one transaction | Prevents duplicate, stale and conflicting moves, including when two timeouts or two hosts race. |
+| Timers are absolute UTC deadlines | Nothing is written per second. Clients render `deadline - serverTime`. `DeadlineService` advances expired sessions. |
+| Configuration comes from `.env` files | The API loads the root `.env` before the host starts and maps flat names (`MONGODB_URI`, `JWT_KEY`, `SMTP_*`) onto typed options. Real environment variables win, so containers and CI override it. The UI reads `frontend/.env` through `src/config/env.ts` only. |
+| Engine rule violations throw `GameRuleException`, platform violations throw `ArenaException` | Only these two exception types reach users with their message. Anything else is logged and reported as a generic error. |
+| Presence is in-process | Single instance. The Redis backplane is enabled when `Redis__Connection` is set, but presence, the quick-play lock and the deadline loop then need distributed equivalents before running more than one replica. |
+
+## Collections
+
+| Collection | Contents | Indexes |
+|---|---|---|
+| users | profile, normalised username and email, password hash, role, status, created, lastActive | unique username, unique email |
+| refreshTokens | SHA-256 of opaque token, owner, purpose (refresh/reset), expiry | TTL on expiry |
+| games | catalog entry keyed by game key (also slug) | `_id` |
+| gameRooms | short code `_id`, game, mode, host, seats, capacity, settings, status, session, version | mode+status+game |
+| playerClaims | one active room per user (`_id` = user) | `_id` uniqueness prevents double joins |
+| gameSessions | room, game, engine state JSON, status, participants, turn, round, winners, deadline, version, started/updated/completed | status+deadline, room |
+| gameActions | `session/actor/actionId`, accepted move, version, time | `_id` uniqueness gives idempotency, session+version |
+| matchResults | immutable result keyed by session id | players.id + completed |
+| playerGameStats | `user/game` and `user/global` aggregates, XP, streaks | game+xp |
+| leaderboardEntries | one row per player per result, used for period filters | game+completed, user |
+| friendships | canonical pair id, from, to, status Pending/Friends/Blocked. Requests and blocks are edges in this collection. | from, to |
+| notifications | recipient, sender, kind, text, room, read, time | user+time |
+| chatMessages | room, user, message, time | room+time, TTL 7 days |
+| achievements, userAchievements | definitions, `user/achievement` awards | `_id` |
+| playerReports | reporter, subject, reason, status | time |
+| adminAuditLogs | actor, action, subject, time | time |
+| platformSettings | singleton `default` | `_id` |
+
+## Game engine contract
+
+```csharp
+public interface IGameEngine {
+    string Key { get; }
+    IReadOnlyList<SettingOption> Options { get; }                    // settings a room may choose
+    string InitializeGame(string[] players, MatchSettings s, DateTime now);
+    void   ValidateSettings(int players, MatchSettings s);
+    void   ValidateAction(string state, string actor, Move m, DateTime now);   // throws GameRuleException
+    string ExecuteAction(string state, string actor, Move m, DateTime now);
+    object GetPlayerGameState(string state, string actor);           // personalised projection
+    int    GetNextTurn(string state);                                // -1 = simultaneous / setup phase
+    GameStatus CheckGameStatus(string state);                        // InProgress or Completed
+    string HandleTimeout(string state, DateTime now);
+    string HandlePlayerDisconnected(string state, string actor, DateTime now);
+    Outcome? CalculateResult(string state);
+    GameState Read(string state);
+}
+```
+
+`Engine<TState>` implements the plumbing. A game implements `Setup`, `Play`, `Expire`, `View` and optionally `OnForfeit`, `Seconds`, `Validate`. Engines are registered with `AddSingleton<IGameEngine, T>()` and resolved by `Key` through `GameRegistry`. Commands carry the snapshot version they were made against. The server accepts them when `phaseVersion <= version <= current`, so simultaneous moves in the same phase (Bingo setup, penalty choices) do not conflict, while moves made against an earlier turn are rejected as out of order.
+
+`MatchSettings` keys (JSON camelCase): `seconds`, `bestOf`, `attempts`, `setupSeconds`, `suddenDeath`.
+`SettingOption`: `{ key, label, values: (number|boolean)[], unit? }`. The catalog response embeds the engine's options as `options`, so the client renders room settings generically.
+
+### Personalised projections (`game.board`)
+
+| Game | `board` |
+|---|---|
+| tic-tac-toe | `{ cells: int[9] (0 empty, 1 = seat 0, 2 = seat 1), starter, line: int[], symbols: ['X'\|'O', 'X'\|'O'] }` (X is always the round's starter) |
+| bingo | `{ cells: int[25] (own board only), confirmed: bool[], called: int[] (ordered), lines: int[][] (own completed lines as cell indexes) }` |
+| penalty-shootout | `{ locked, opponentLocked, taken: int[2], history: Kick[], lastKick?: Kick, suddenDeath }` with `Kick = { shooter, shot, save, goal }` (zones 0–5: TL, TC, TR, BL, BC, BR; -1 = no choice). `turn` is the shooter seat. |
+
+## REST API (all under `/api`, JSON camelCase, errors `{ error: string }` with an HTTP status)
+
+Authentication: `POST auth/register|login|refresh|logout|forgot-password|reset-password`. The access token (15 min) is returned in the body. The refresh token is an HTTP-only `arena_refresh` cookie scoped to `/api/auth`.
+
+| Endpoint | Response |
+|---|---|
+| `GET games`, `GET games/featured` | `Game[]` visible entries ordered by `order` |
+| `GET games/{slug}`, `GET games/{slug}/rules` | `Game`, `{ rules, howToPlay }` |
+| `GET games/{slug}/stats` (auth) | `PlayerStats` for the caller |
+| `GET activity` | `{ [gameId]: { online, played, rooms } }` |
+| `GET pulse` | `{ online, rooms, active, announcement }` |
+| `POST rooms` `{ game, capacity, mode: Quick\|Private\|Public, settings? }` | `Room` |
+| `GET rooms/public` | `Room[]` |
+| `POST rooms/join` `{ code }` | `Room` |
+| `GET rooms/{code}` (member) | `Snapshot` |
+| `GET rooms/{code}/chat` (member) | `ChatMessage[]` (last 50) |
+| `PATCH rooms/{code}/settings` (host, waiting) | 204 |
+| `POST rooms/{code}/{op}?target=` op ∈ `leave, ready, unready, start, transfer, kick, rematch, surrender` | 204 |
+| `GET matches/active` | `{ id: userId, room } \| null` |
+| `GET matches/history?game=&result=Victory\|Defeat\|Draw\|Cancelled&mode=&from=&to=&page=` | `Paged<Result>` |
+| `GET matches/{id}` | `{ result, actions: { id, actor, name, action: Move, version, time }[], durationSeconds }` (only after completion, participants only) |
+| `GET matches/{id}/state` | `Snapshot` of the live session |
+| `GET users/me`, `PATCH users/me` `{ name, bio, country, avatar }` | `Self` |
+| `POST users/me/password` `{ current, next }` | 204 |
+| `GET users/me/achievements` | `{ id, name, description, unlocked, unlockedAt? }[]` |
+| `GET users/{id}` | `PublicProfile` with global stats |
+| `GET users/search?q=` | `PublicUser[]` |
+| `GET friends` | `{ edge: { from, to, status }, player: PublicUser, status: Presence }[]` |
+| `POST friends/{op}` `{ user, room?, message? }` op ∈ `request, accept, reject, cancel, remove, block, unblock, invite, report` | 204 |
+| `GET notifications`, `POST notifications/read` | `Notice[]` |
+| `GET leaderboards/global`, `GET leaderboards/{gameId}` `?period=Daily\|Weekly\|Monthly\|All time&friends=true` | `{ id, name, avatar, played, wins, losses, draws, winRate, xp }[]` |
+| `GET admin/dashboard` | counts, `popular`, `health` |
+| `GET admin/games`, `PATCH admin/games/{id}` | full catalog entries |
+| `PATCH admin/games/{id}/visibility` `{ visible, featured, order }` | 204 |
+| `PATCH admin/games/{id}/availability` `{ enabled, comingSoon, maintenance }` | 204 |
+| `GET admin/users?q=&page=`, `GET admin/users/{id}`, `PATCH admin/users/{id}/status\|role` `{ value }` | |
+| `GET admin/matches?status=active\|completed`, `GET admin/matches/{id}`, `POST admin/matches/{id}/cancel` `{ value: reason }` | |
+| `GET admin/reports`, `POST admin/reports/{id}/resolve` | |
+| `GET admin/settings`, `PATCH admin/settings`, `GET admin/audit` | |
+
+Shapes:
+
+```ts
+Game = { id, slug, name, shortDescription, description, category, rules, howToPlay, art, banner,
+         min, max, playerCounts: number[], minutes, order, modes: ('Quick'|'Private'|'Public')[], defaults: Settings,
+         options: SettingOption[], visible, enabled, featured, comingSoon, maintenance, available,
+         version, created, updated }
+Seat = { id, name, avatar, ready }
+Room = { id, game, host, players: Seat[], capacity, mode, status: 'Waiting'|'Playing'|'Completed'|'Closed',
+         settings, session, version, created }
+Snapshot = { room, version: number|null, game: GameView|null, result: Result|null,
+             presence: { [userId]: 'Online'|'Offline' }, graceSeconds, serverTime }
+GameView = { players: string[], eliminated: number[], turn, round, scores: number[], result: Outcome|null,
+             deadline, settings, seat, status: 'InProgress'|'Completed', board }
+Result = { id, game, mode, players: Seat[], winners: string[], scores: number[], started, completed,
+           reason: 'Completed'|'Surrender'|'Disconnected'|'Abandoned'|'Cancelled', xp: { [userId]: number } }
+Paged<T> = { items: T[], page, pageSize, total }
+Self = { id, username, name, email, avatar, bio, country, role, created, lastActive,
+         stats: { level, xp, played, wins, losses, draws, streak, bestStreak } }
+```
+
+## SignalR contract (`/hub`, JWT via `access_token` query string)
+
+Client → server (every method checks membership and permissions on the server and never accepts a user id for the caller):
+
+| Method | Arguments | Returns |
+|---|---|---|
+| `JoinRoom` | code | `Snapshot` (joins the room if it is waiting and has space, then subscribes) |
+| `RejoinGame` | code | `Snapshot` (member only, re-subscribes after refresh or reconnect) |
+| `RequestGameState` | code | `Snapshot` |
+| `LeaveRoom` | code | |
+| `SetReady` | code, ready | |
+| `UpdateRoomSettings` | code, settings | |
+| `StartGame` | code | |
+| `SubmitGameAction` | `{ room, session, version, actionId (uuid), move: { kind, value?, board? } }` | |
+| `SendChatMessage` | code, message | |
+| `SendReaction` | code, emoji (👍 👏 😂 😮 🔥 😢 🎉 ❤️) | |
+| `InvitePlayer` | code, userId | |
+| `RequestRematch` / `AcceptRematch` | code | |
+| `Surrender` | code | |
+| `KickPlayer` / `TransferHost` | code, userId | |
+| `SetAway` | away | |
+
+Server → client:
+
+| Event | Payload | Audience |
+|---|---|---|
+| `RoomUpdated` | `{ room, version }` | room group |
+| `PlayerJoined` | `{ room, player: Seat }` | room group |
+| `PlayerLeft` | `{ room, playerId }` | room group |
+| `PlayerReadyChanged` | `{ room, playerId, ready }` | room group |
+| `HostChanged` | `{ room, hostId }` | room group |
+| `GameStarted` | `{ room, session }` | room group |
+| `GameStateUpdated` | `{ room, session, version }` | room group (fetch the personalised snapshot) |
+| `TurnChanged` | `{ room, turn, round }` | room group |
+| `TimerUpdated` | `{ room, deadline, serverTime }` | room group |
+| `GameActionRejected` | `{ room, actionId, reason }` | caller |
+| `PlayerDisconnected` | `{ room, playerId, graceUntil }` | room group |
+| `PlayerReconnected` | `{ room, playerId }` | room group |
+| `GameEnded` | `{ room, session, winners, reason }` | room group |
+| `MatchFound` | `{ room, game }` | each matched player |
+| `InvitationReceived` | `{ room, game, from: { id, name } }` | invitee |
+| `RematchRequested` | `{ room, playerId }` | room group |
+| `RematchStarted` | `{ room, session }` | room group |
+| `ChatMessageReceived` | `{ id, room, user, name, message, time }` | room members |
+| `ReactionReceived` | `{ room, user, name, emoji }` | room group |
+| `NotificationReceived` | `{ kind, text }` | recipient |
+| `PresenceChanged` | `{ userId, status }` | everyone |
+| `CatalogUpdated` | none | everyone |
+
+Presence values are `Online`, `Offline`, `InLobby`, `InGame`, `Matchmaking` and `Away`. They are derived from live connections, the user's room claim, the room status and the client's `SetAway` signal. A user is offline only when the last connection closes.
+
+## Reconnection
+
+1. When the last connection closes, `PresenceTracker` records the time and the hub emits `PlayerDisconnected` with `graceUntil`.
+2. The client reconnects automatically and invokes `RejoinGame`. The server verifies membership, re-adds the group, emits `PlayerReconnected` and returns the snapshot including `serverTime`, so the client re-bases its timer.
+3. When the grace period (`platformSettings.grace`, default 60 s) passes: a waiting room drops the player, a running session applies the engine's `HandlePlayerDisconnected` (remaining players continue in Bingo, the opponent wins in 2-player games), and a session whose members are all offline ends as `Abandoned` with no winners.
+4. After a restart every player with an active claim starts a fresh grace period, so live matches resume once players reconnect.
+
+## Implementation roadmap
+
+1. Foundation: catalog, authentication, profiles, layouts. ✔
+2. Multiplayer infrastructure: rooms, lobby, matchmaking, sessions, reconnection, engine abstraction. ✔
+3. Tic Tac Toe. ✔ 4. Bingo. ✔ 5. Penalty Shootout. ✔
+6. Admin portal with its own layout. ✔
+7. Social: friends, invitations, chat, reactions, notifications, leaderboards, history, progression. ✔
+8. Production readiness: integration and two-browser tests, Docker, CI, documentation. ✔

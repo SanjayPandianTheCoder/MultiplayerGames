@@ -1,0 +1,37 @@
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - arena-data:/data/db
+    healthcheck:
+      # Initialises a single-node replica set on first start (transactions need one).
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'try { rs.status().ok } catch { rs.initiate({_id:\"rs0\",members:[{_id:0,host:\"mongo:27017\"}]}) }' && mongosh --quiet --eval 'quit(db.hello().isWritablePrimary ? 0 : 1)'"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  arena:
+    build:
+      context: .
+      args:
+        VITE_BRAND: ${VITE_BRAND:-GameArena}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    # All secrets (MONGODB_URI, JWT_KEY, SMTP_*) come from .env, which is never committed.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Uses MONGODB_URI from .env (e.g. Atlas); falls back to the bundled replica set.
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/?replicaSet=rs0}
+      JWT_KEY: ${JWT_KEY:?Set JWT_KEY in .env}
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: ${COMPOSE_ENVIRONMENT:-Production}
+      PUBLIC_ORIGIN: ${COMPOSE_PUBLIC_ORIGIN:-http://localhost:8080}
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  arena-data:

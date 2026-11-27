@@ -1,0 +1,1541 @@
+/* ---------- Waiting lobby ---------- */
+.lobbyGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: 16px;
+}
+
+.roomCode .code {
+  display: block;
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  letter-spacing: 0.22em;
+  font-weight: 850;
+  color: var(--accent);
+  margin: 6px 0 4px;
+}
+
+.seats {
+  display: grid;
+  gap: 8px;
+}
+
+.seat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+}
+
+.seat.open {
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+}
+
+.seat.open .avatar {
+  background: transparent;
+  color: var(--muted);
+}
+
+.seatText {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+
+.seatText small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.seatActions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Matchmaking ---------- */
+.matchmaking {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 40px 16px;
+}
+
+.matchmaking h1 {
+  margin: 26px 0 6px;
+}
+
+.radar {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  display: grid;
+  place-items: center;
+}
+
+.radar .ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+}
+
+.radarCore {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 40px #c0f65840;
+}
+
+.radarCore svg {
+  width: 34px;
+  height: 34px;
+}
+
+/* ---------- Match layout ---------- */
+.gameLayout.desktop .gameHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.gameHeader h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.gameBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+.stage {
+  position: relative;
+  min-width: 0;
+}
+
+.gameAside .panel {
+  margin-bottom: 12px;
+}
+
+.gameLayout.mobile {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 24px);
+}
+
+.gameHeader.compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.gameHeader.compact > div:first-child {
+  display: grid;
+}
+
+.gameLayout.mobile .stage {
+  flex: 1;
+}
+
+.gameDock {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.gameStatus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.gameStatus b {
+  font-size: 1.1rem;
+}
+
+.mobileControls > div {
+  display: grid;
+}
+
+.roundBanner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2.4rem;
+  font-weight: 850;
+  color: var(--accent);
+  text-shadow: 0 4px 30px #000;
+  pointer-events: none;
+}
+
+/* ---------- Shared player card ---------- */
+.playerCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.playerCard.active {
+  border-color: #6f8a3c;
+  box-shadow:
+    0 0 0 1px #6f8a3c55,
+    0 8px 30px #c0f6581a;
+}
+
+.playerCard.out {
+  opacity: 0.55;
+}
+
+.playerCard.compact {
+  padding: 8px 10px;
+  gap: 8px;
+}
+
+.playerCardText {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.playerCardText b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playerScore {
+  margin-left: auto;
+  font-size: 1.6rem;
+  font-weight: 850;
+}
+
+.playerCard.compact .playerScore {
+  font-size: 1.2rem;
+}
+
+.playersPanel {
+  display: grid;
+  gap: 10px;
+}
+
+.playerRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.playerRow > div:nth-child(2) {
+  flex: 1;
+  display: grid;
+}
+
+.rowActions {
+  display: flex;
+}
+
+/* ---------- Result screen ---------- */
+.resultScreen {
+  text-align: center;
+  border-width: 2px;
+}
+
+.resultScreen.victory {
+  border-color: #6f8a3c;
+  background: linear-gradient(180deg, #1f2a17 0%, var(--panel) 70%);
+}
+
+.resultScreen.defeat {
+  border-color: #5b2a30;
+}
+
+.resultScreen .outcome {
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  justify-content: center;
+  margin: 4px 0;
+}
+
+.resultScreen.victory .outcome {
+  color: var(--accent);
+}
+
+.resultScreen .eyebrow {
+  justify-content: center;
+}
+
+.resultScreen .actions {
+  justify-content: center;
+}
+
+.finalScores {
+  list-style: none;
+  padding: 0;
+  margin: 14px auto;
+  display: grid;
+  gap: 8px;
+  max-width: 420px;
+}
+
+.finalScores li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel-raised);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+}
+
+.finalScores li.winner {
+  outline: 1px solid #6f8a3c;
+}
+
+.finalScores li svg {
+  color: #ffd75e;
+}
+
+.finalScores strong {
+  margin-left: auto;
+  font-size: 1.2rem;
+}
+
+.resultMeta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.resultMeta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Chat and reactions ---------- */
+.chat {
+  display: grid;
+  gap: 10px;
+}
+
+.chatLog {
+  max-height: 260px;
+  overflow-y: auto;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.chatLog p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #d9dae0;
+  overflow-wrap: anywhere;
+}
+
+.chatLog p.mine b {
+  color: var(--accent);
+}
+
+.quickRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.chatForm {
+  display: flex;
+  gap: 8px;
+}
+
+.chatForm input {
+  flex: 1;
+}
+
+.reactionLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.reaction {
+  position: absolute;
+  bottom: 10%;
+  display: grid;
+  justify-items: center;
+  font-size: 2.2rem;
+}
+
+.reaction small {
+  font-size: 0.7rem;
+  background: #000a;
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+
+/* ---------- Tic Tac Toe ---------- */
+.tttArena {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) minmax(0, 480px) minmax(150px, 220px);
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+
+.tttArena .playerCard {
+  flex-direction: column;
+  text-align: center;
+}
+
+.tttArena .playerScore {
+  margin-left: 0;
+}
+
+.boardStage {
+  position: relative;
+}
+
+.tttBoard {
+  position: relative;
+  width: min(100%, 480px);
+  margin: 0 auto;
+}
+
+.ttt {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.ttt .cell {
+  aspect-ratio: 1;
+  font-size: clamp(2.6rem, 8vw, 4.6rem);
+  font-weight: 900;
+  background: #20222a;
+  border-color: #33353f;
+  border-radius: 14px;
+}
+
+.ttt .cell:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.ttt .cell:not(:disabled):hover {
+  background: #272a33;
+}
+
+.ttt .markX,
+.symbolBadge.markX {
+  color: var(--x);
+}
+
+.ttt .markO,
+.symbolBadge.markO {
+  color: var(--o);
+}
+
+.ttt .cell.winning {
+  background: #2b3a1e;
+}
+
+.winLine {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.winLine line {
+  stroke: var(--accent);
+  stroke-width: 10;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px #c0f658aa);
+}
+
+.symbolBadge {
+  font-weight: 900;
+  font-size: 1.2rem;
+}
+
+.seatRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tttMobile .boardStage {
+  margin: 8px 0 14px;
+}
+
+/* ---------- Bingo ---------- */
+.bingoDesktop {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 520px) 210px;
+  justify-content: center;
+  gap: 22px;
+  align-items: start;
+}
+
+.bingoSide h3,
+.calledNumbers h3 {
+  font-size: 0.95rem;
+  margin: 0 0 10px;
+}
+
+.opponents {
+  display: grid;
+  gap: 10px;
+}
+
+.opponents.compact {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.opponents.compact .playerCard {
+  flex-shrink: 0;
+}
+
+.bingoGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 14px 0;
+}
+
+.bingoCell {
+  aspect-ratio: 1;
+  font-size: clamp(1.1rem, 4.5vw, 1.6rem);
+  font-weight: 800;
+  background: #20222a;
+  border-color: #33353f;
+  padding: 0;
+  border-radius: 10px;
+}
+
+.bingoCell:disabled {
+  opacity: 1;
+}
+
+.bingoCell.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.bingoCell.marked {
+  background: #2e3c20;
+  color: var(--accent);
+}
+
+.bingoCell.inLine {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.bingoCell.last {
+  outline: 2px solid var(--info);
+  outline-offset: 1px;
+}
+
+.letterbar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.letterbar b {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #282931;
+  color: #6c6d78;
+  font-size: 1.2rem;
+}
+
+.letterbar b.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.letterbar.sm {
+  justify-content: flex-start;
+  gap: 3px;
+}
+
+.letterbar.sm b {
+  width: 20px;
+  height: 20px;
+  font-size: 0.68rem;
+  border-radius: 4px;
+}
+
+.calledNumbers ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.calledNumbers li {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #23242b;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.calledNumbers li.latest {
+  background: var(--info);
+  color: #06121d;
+}
+
+.calledNumbers.strip ol {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.calledNumbers.strip li {
+  flex-shrink: 0;
+}
+
+.setupControls {
+  display: grid;
+  gap: 10px;
+}
+
+/* ---------- Penalty Shootout ---------- */
+.penaltyDesktop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+
+.penaltySide {
+  display: grid;
+  gap: 12px;
+}
+
+.stadium {
+  position: relative;
+  max-width: 720px;
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #2b4a3c;
+}
+
+.stadium svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.zones {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 2px;
+}
+
+.zone {
+  background: #ffffff0d;
+  border: 1px dashed #ffffff40;
+  border-radius: 6px;
+  color: #ffffffcc;
+  font-size: clamp(0.62rem, 2.3vw, 0.8rem);
+  min-height: 0;
+  padding: 2px;
+}
+
+.zone:not(:disabled):hover {
+  background: #c0f65833;
+  border-color: var(--accent);
+}
+
+.zone.picked {
+  background: #c0f65855;
+  border: 2px solid var(--accent);
+  color: #fff;
+}
+
+.zone:disabled {
+  opacity: 1;
+}
+
+.zone span {
+  opacity: 0.85;
+}
+
+.kickResult {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38%;
+  text-align: center;
+  font-size: clamp(2rem, 8vw, 3.6rem);
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 6px 30px #000;
+  pointer-events: none;
+}
+
+.kickResult.goal {
+  color: var(--accent);
+}
+
+.roleBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin: 10px 0;
+}
+
+.rolePrompt {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+
+.rolePrompt small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.roleTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.roleTag.shooter {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.roleTag.goalkeeper {
+  background: #3b2d12;
+  color: #f5a524;
+}
+
+.suddenDeath {
+  text-align: center;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #1a0505;
+  background: var(--danger);
+  border-radius: 8px;
+  padding: 6px;
+  margin-bottom: 8px;
+}
+
+.scoreboard {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.scoreRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.scoreRow.shooting .scoreName {
+  color: var(--accent);
+}
+
+.scoreName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scoreValue {
+  font-size: 1.4rem;
+  min-width: 24px;
+  text-align: right;
+}
+
+.attempts {
+  list-style: none;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+
+.attempt {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #4a4b55;
+}
+
+.attempt.scored {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.attempt.missed {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.scoreboard.compact {
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.penaltyMobile .roleBar {
+  position: sticky;
+  bottom: var(--safe-bottom);
+}
+
+/* ---------- Shared game bits ---------- */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.duelBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.duelBadge.ready {
+  color: var(--accent);
+}
+
+/* ---------- Number Guessing ---------- */
+.duelArena {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(300px, 380px) minmax(220px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.duelColumn,
+.duelCenter {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.duelHelp {
+  text-align: center;
+  margin: 0;
+}
+
+.digits {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.digits b {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 36px;
+  border-radius: 7px;
+  background: #23242b;
+  border: 1px solid #33353f;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.digits.masked b {
+  color: var(--muted);
+}
+
+.inPlace {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.inPlace i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid #4a4b55;
+}
+
+.inPlace i.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.guessLog {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+
+.guessLog.theirs .inPlace i.on {
+  background: var(--info);
+  border-color: var(--info);
+}
+
+.guessLog h3 {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  margin: 0 0 10px;
+}
+
+.guessLog p {
+  margin: 0;
+}
+
+.guessLog ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.guessLog li {
+  display: grid;
+  grid-template-columns: 22px auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+}
+
+.guessLog li .inPlace {
+  justify-self: end;
+}
+
+.guessLog li.solved {
+  background: #2b3a1e;
+  outline: 1px solid #6f8a3c;
+}
+
+.guessIndex {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: right;
+}
+
+.guessScore {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 34px;
+  justify-content: flex-end;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.guessLog li.solved .guessScore {
+  color: #ffd75e;
+}
+
+.secretPanel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+
+.secretLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.secretPair {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.secretPair > span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.secretPanel.revealed {
+  border-color: #6f8a3c;
+}
+
+.codePad {
+  display: grid;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.codePad.ready {
+  border-color: #6f8a3c;
+  box-shadow: 0 8px 30px #c0f6581a;
+}
+
+.codeRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.codeField {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+}
+
+.codeField span,
+.wordField span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.codeField input {
+  width: 100%;
+  text-align: center;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: clamp(1.8rem, 6vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: 0.4em;
+  padding: 10px 0 10px 0.4em;
+  min-height: 64px;
+}
+
+.codeField input::placeholder {
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  font-weight: 500;
+}
+
+.codeHint {
+  text-align: center;
+  min-height: 1.2em;
+}
+
+.codeSubmit {
+  width: 100%;
+  min-height: 46px;
+  justify-content: center;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.keypad button {
+  min-height: 46px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  justify-content: center;
+}
+
+.duelMobile .segmented {
+  display: flex;
+  width: 100%;
+}
+
+.duelMobile .segmented button {
+  flex: 1;
+}
+
+.duelMobile .secretPanel,
+.duelMobile .guessLog {
+  margin-bottom: 10px;
+}
+
+.duelMobile .guessLog ol {
+  max-height: 30dvh;
+}
+
+.duelDock {
+  position: sticky;
+  bottom: var(--safe-bottom);
+  padding-top: 4px;
+  background: linear-gradient(180deg, transparent, var(--bg) 18px);
+}
+
+.duelDock .codePad {
+  padding: 12px;
+}
+
+/* ---------- Word Ladder ---------- */
+.ladderDesktop {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(260px, 320px);
+  justify-content: center;
+  gap: 22px;
+  align-items: start;
+}
+
+.ladderMain,
+.ladderSide {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.ladderHeader {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.ladderHeader h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.ladderHeader.compact {
+  padding: 10px;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ladderHeader.compact h2 {
+  font-size: 1.05rem;
+}
+
+.ladderGoal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.ladderProgress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.ladderProgress b {
+  color: var(--text);
+}
+
+.ladderProgress meter {
+  width: 90px;
+  height: 8px;
+}
+
+.wordTiles {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.wordTiles b {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  border-radius: 9px;
+  background: #23242b;
+  border: 1px solid #33353f;
+  font-size: 1.4rem;
+  font-weight: 850;
+  text-transform: uppercase;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.wordTiles.sm b {
+  width: 28px;
+  height: 30px;
+  font-size: 0.95rem;
+  border-radius: 6px;
+}
+
+.wordTiles b.inPlace {
+  background: #2e3c20;
+  color: var(--accent);
+  border-color: #4c5c34;
+}
+
+.wordTiles b.changed {
+  box-shadow: 0 0 0 2px var(--info);
+}
+
+.wordTiles b.blank {
+  border-style: dashed;
+}
+
+.wordTiles.goal b {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: #4c5c34;
+}
+
+.ladderTrack {
+  list-style: none;
+  margin: 0;
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-height: 440px;
+  overflow-y: auto;
+}
+
+.rung {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px auto 44px;
+  align-items: center;
+  gap: 10px;
+}
+
+.rungIndex {
+  display: inline-flex;
+  justify-content: flex-end;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.rung.current .rungIndex {
+  color: var(--accent);
+}
+
+.rung.current .wordTiles b {
+  border-color: var(--border-strong);
+}
+
+.rung.preview .wordTiles b {
+  background: transparent;
+  border-style: dashed;
+  opacity: 0.8;
+}
+
+.rung.preview.valid .wordTiles b {
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+.goalRung .wordTiles b {
+  background: transparent;
+  border: 1px dashed #4c5c34;
+  color: #a6cf5a;
+}
+
+.goalRung .rungIndex {
+  color: var(--accent);
+}
+
+.wordInput {
+  display: grid;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.wordInput.ready {
+  border-color: #6f8a3c;
+  box-shadow: 0 8px 30px #c0f6581a;
+}
+
+.wordRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.wordRow button {
+  min-height: 52px;
+}
+
+.wordField {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+}
+
+.wordField input {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.wordField input::placeholder {
+  letter-spacing: 0.1em;
+  font-size: 1rem;
+  font-weight: 500;
+  text-transform: none;
+}
+
+.wordField input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.wordFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wordHint {
+  color: var(--muted);
+}
+
+.wordHint.ok {
+  color: var(--accent);
+}
+
+.wordHint.bad {
+  color: var(--danger);
+}
+
+.dictionaryPanel h3,
+.dictionaryPanel summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95rem;
+  margin: 0 0 10px;
+}
+
+.dictionaryPanel summary {
+  margin: 0;
+  cursor: pointer;
+}
+
+.dictionaryPanel[open] summary {
+  margin-bottom: 10px;
+}
+
+.dictionary {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dictionary .chip {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  min-height: 28px;
+}
+
+.dictionary .chip:disabled {
+  opacity: 0.55;
+}
+
+.dictionary .chip.reachable {
+  border-color: var(--accent);
+  color: var(--accent);
+  opacity: 1;
+}
+
+.dictionary .chip.used {
+  text-decoration: line-through;
+}
+
+.dictionary .chip.goal {
+  background: var(--accent-soft);
+}
+
+.ladderMobile .ladderTrack {
+  max-height: 38dvh;
+  margin-bottom: 10px;
+}
+
+.ladderMobile .ladderTrack .wordTiles b {
+  width: 40px;
+  height: 44px;
+}
+
+.ladderMobile .dictionaryPanel {
+  margin-bottom: 10px;
+}
+
+.ladderDock {
+  position: sticky;
+  bottom: var(--safe-bottom);
+  padding-top: 4px;
+  background: linear-gradient(180deg, transparent, var(--bg) 18px);
+}
+
+/* ---------- Admin specifics ---------- */
+.adminGame header {
+  gap: 14px;
+}
+
+.adminGame header > div:nth-child(2) {
+  flex: 1;
+}
+
+.adminGame h2 {
+  margin: 0;
+}
+
+li.resolved {
+  opacity: 0.6;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1200px) {
+  .bingoDesktop {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .bingoDesktop > aside:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .gameBody {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .tttArena {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tttArena .boardStage {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .penaltyDesktop,
+  .gameBody,
+  .lobbyGrid,
+  .ladderDesktop {
+    grid-template-columns: 1fr;
+  }
+
+  .duelArena {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .duelArena .duelCenter {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .letterbar b {
+    width: 34px;
+    height: 34px;
+  }
+
+  .roomCode .code {
+    letter-spacing: 0.15em;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .stadium {
+    max-width: 60vh;
+  }
+
+  .tttBoard {
+    width: min(100%, 60vh);
+  }
+}

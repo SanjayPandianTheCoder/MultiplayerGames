@@ -1,0 +1,97 @@
+name: Verify GameArena
+
+on: [push, pull_request]
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Start a disposable MongoDB replica set
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:8.0 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do
+            docker exec mongo mongosh --quiet --eval 'try { rs.status().ok } catch { rs.initiate() }' && break
+            sleep 2
+          done
+          until docker exec mongo mongosh --quiet --eval 'quit(db.hello().isWritablePrimary ? 0 : 1)'; do sleep 1; done
+      - name: Build (Sonar rules run as analyzers; warnings fail the build)
+        run: dotnet build backend/GameArena.sln -warnaserror
+      - name: Unit and integration tests
+        run: dotnet test backend/GameArena.sln --no-build
+        env:
+          ARENA_TEST_MONGO_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Start the full stack with Docker Compose
+        run: |
+          cp .env.example .env
+          sed -i "s/^JWT_KEY=.*/JWT_KEY=$(openssl rand -hex 48)/" .env
+          COMPOSE_ENVIRONMENT=Development docker compose up --build -d
+          curl --retry 30 --retry-delay 2 --retry-all-errors -fsS http://localhost:8080/api/health
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run e2e
+        working-directory: frontend
+        env:
+          ARENA_TEST_URL: http://localhost:8080
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: frontend/test-results
+      - if: always()
+        run: docker compose down -v
+
+  sonar:
+    # Runs only when a SonarQube/SonarCloud server is configured for the repository.
+    if: vars.SONAR_HOST_URL != ''
+    needs: [backend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Analyse backend
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          dotnet tool install --global dotnet-sonarscanner
+          dotnet sonarscanner begin /k:"${{ vars.SONAR_PROJECT_KEY }}" /d:sonar.host.url="${{ vars.SONAR_HOST_URL }}" /d:sonar.token="$SONAR_TOKEN"
+          dotnet build backend/GameArena.sln
+          dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
