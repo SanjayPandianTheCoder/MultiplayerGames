@@ -8,6 +8,7 @@ interface Preferences {
   sound: boolean
   reducedMotion: boolean
   sidebarCollapsed: boolean
+  worldMapView: 'globe' | 'flat'
   /** Player ids whose chat messages and reactions are hidden on this device. */
   muted: string[]
   set: (patch: Partial<Omit<Preferences, 'set' | 'toggleMute'>>) => void
@@ -21,6 +22,7 @@ export const usePreferences = create<Preferences>()(
       sound: false,
       reducedMotion: false,
       sidebarCollapsed: false,
+      worldMapView: 'globe',
       muted: [],
       set: (patch) => set(patch),
       toggleMute: (id) =>

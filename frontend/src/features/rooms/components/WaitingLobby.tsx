@@ -55,6 +55,7 @@ export function WaitingLobby({ snapshot, game, me, commands, onLeft }: Readonly<
           <RoomSettingsPanel
             game={game}
             settings={room.settings}
+            capacity={room.capacity}
             editable={room.host === me}
             onSave={commands.updateSettings}
           />

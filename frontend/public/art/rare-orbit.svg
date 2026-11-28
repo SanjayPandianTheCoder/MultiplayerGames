@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="A rocket climbing from the clouds into space past a satellite, the Moon, a red planet, a ringed planet and a bright star">
+<defs><linearGradient id="sky" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#4a7fc4"/><stop offset=".22" stop-color="#23407a"/><stop offset=".5" stop-color="#121a3d"/><stop offset="1" stop-color="#05060d"/></linearGradient><radialGradient id="flame"><stop stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffa94d"/><stop offset="1" stop-color="#ff5a4a" stop-opacity="0"/></radialGradient><radialGradient id="star"><stop stop-color="#f4ffd9"/><stop offset=".4" stop-color="#c0f658" stop-opacity=".8"/><stop offset="1" stop-color="#c0f658" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="420" fill="url(#sky)"/>
+<g fill="#fff"><circle cx="80" cy="40" r="1.5"/><circle cx="160" cy="90" r="1"/><circle cx="260" cy="30" r="1.8"/><circle cx="420" cy="60" r="1.2"/><circle cx="520" cy="20" r="1.5"/><circle cx="700" cy="120" r="1"/><circle cx="620" cy="70" r="1.4"/><circle cx="340" cy="140" r="1"/><circle cx="40" cy="160" r="1.2"/></g>
+<g fill="#e9eef8" opacity=".9"><ellipse cx="120" cy="388" rx="120" ry="26"/><ellipse cx="300" cy="400" rx="140" ry="24"/><ellipse cx="560" cy="396" rx="150" ry="28"/><ellipse cx="760" cy="384" rx="110" ry="24"/></g>
+<path d="M300 360 C340 300 380 230 440 150" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="10" stroke-linecap="round"/>
+<g transform="translate(470 110) rotate(35)"><ellipse cx="0" cy="62" rx="14" ry="30" fill="url(#flame)"/><path d="M-16 -10 Q0 -60 16 -10 L16 40 L-16 40 Z" fill="#f4f4f6"/><path d="M-16 20 L-30 46 L-16 40 Z M16 20 L30 46 L16 40 Z" fill="#ff7a5c"/><circle cx="0" cy="2" r="7" fill="#7cc4ff" stroke="#1d2552" stroke-width="3"/></g>
+<g transform="translate(150 250)"><rect x="-10" y="-8" width="20" height="16" fill="#b8c4d9"/><rect x="-42" y="-6" width="28" height="12" fill="#7cc4ff"/><rect x="14" y="-6" width="28" height="12" fill="#7cc4ff"/><path d="M0 -8 V-20" stroke="#b8c4d9" stroke-width="2"/></g>
+<circle cx="250" cy="150" r="30" fill="#e6e2c3"/><circle cx="240" cy="142" r="6" fill="#cfc9a3"/><circle cx="262" cy="160" r="4" fill="#cfc9a3"/>
+<circle cx="610" cy="250" r="26" fill="#ff7a5c"/><path d="M592 244 q18 8 36 0" stroke="#d65a3f" stroke-width="3" fill="none"/>
+<g transform="translate(660 120)"><circle r="30" fill="#e7b96a"/><ellipse rx="54" ry="12" fill="none" stroke="#f5dca8" stroke-width="5" transform="rotate(-18)"/></g>
+<circle cx="560" cy="44" r="34" fill="url(#star)"/><path d="M560 26 L564 40 L578 44 L564 48 L560 62 L556 48 L542 44 L556 40 Z" fill="#f4ffd9"/>
+</svg>

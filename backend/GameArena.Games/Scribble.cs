@@ -10,6 +10,8 @@ public sealed class ScribbleState : GameState
     public string Word { get; set; } = "";
     public List<string> UsedWords { get; set; } = [];
     public List<ScribbleStroke> Strokes { get; set; } = [];
+    public int DrawingRevision { get; set; }
+    public List<string> DrawingEdits { get; set; } = [];
     public List<ScribbleGuess> Guesses { get; set; } = [];
     public List<int> Guessed { get; set; } = [];
     public int[] Attempts { get; set; } = [];
@@ -25,6 +27,7 @@ public sealed class Scribble : Engine<ScribbleState>
     const int MaxAttempts = 20;
     const int ChoiceCount = 3;
     const int StyleCount = 27;
+    const int RecentEdits = 64;
 
     static readonly string[] Words =
     [
@@ -62,12 +65,25 @@ public sealed class Scribble : Engine<ScribbleState>
     /// <summary>Strokes are visible to everyone, so the artist's pen is streamed while it moves.</summary>
     public override bool IsPreviewable(Move action) => action.Kind == "stroke";
 
+    public static bool IsDrawingEdit(Move action) => action.Kind is "stroke" or "undo" or "clear";
+
+    public static Move IdentifyDrawingEdit(Move action, string id) => action with { AcceptedId = id };
+
+    public static void ValidateStrokePreview(ScribbleState state, int seat, Move action, DateTime now)
+    {
+        Require(state.Result is null && now < state.Deadline && state.Turn == seat && seat == state.Drawer
+            && !state.Eliminated.Contains(seat), "Only the current artist can share a stroke.");
+        ValidateStroke(action);
+    }
+
     static void StartTurn(ScribbleState state)
     {
         state.Drawer = (state.Round - 1) % state.Players.Length;
         state.Turn = Choosing;
         state.Word = "";
         state.Strokes.Clear();
+        state.DrawingRevision = 0;
+        state.DrawingEdits.Clear();
         state.Guesses.Clear();
         state.Guessed.Clear();
         state.Attempts = new int[state.Players.Length];
@@ -116,11 +132,8 @@ public sealed class Scribble : Engine<ScribbleState>
         {
             case "stroke":
                 Require(state.Strokes.Count < MaxStrokes, "The canvas is full. Undo or clear a stroke to keep drawing.");
-                Require(move.Value is >= 0 and < StyleCount, "Invalid brush style.");
-                var points = move.Board;
-                Require(points != null && points.Length is >= 2 and <= MaxPoints * 2
-                    && points.Length % 2 == 0 && points.All(point => point is >= 0 and <= 1000), "Invalid stroke.");
-                state.Strokes.Add(new(move.Value, points!));
+                ValidateStroke(move);
+                state.Strokes.Add(new(move.Value, move.Board!));
                 break;
             case "undo":
                 Require(state.Strokes.Count > 0, "There are no strokes to undo.");
@@ -133,6 +146,18 @@ public sealed class Scribble : Engine<ScribbleState>
             default:
                 throw new GameRuleException("Unknown drawing action.");
         }
+        state.DrawingRevision++;
+        if (move.AcceptedId is not { } id) return;
+        state.DrawingEdits.Add(id);
+        if (state.DrawingEdits.Count > RecentEdits) state.DrawingEdits.RemoveAt(0);
+    }
+
+    static void ValidateStroke(Move move)
+    {
+        Require(move.Kind == "stroke" && move.Value is >= 0 and < StyleCount, "Invalid brush style.");
+        var points = move.Board;
+        Require(points is { Length: >= 2 and <= MaxPoints * 2 }
+            && points.Length % 2 == 0 && points.All(point => point is >= 0 and <= 1000), "Invalid stroke.");
     }
 
     static void Guess(ScribbleState state, int seat, string? text)
@@ -226,6 +251,8 @@ public sealed class Scribble : Engine<ScribbleState>
             word = (artist || revealed) && state.Word.Length > 0 ? state.Word : null,
             hint = string.Concat(state.Word.Select(c => c == ' ' ? ' ' : '_')),
             state.Strokes,
+            state.DrawingRevision,
+            state.DrawingEdits,
             state.Guesses,
             state.Guessed,
             guessesLeft = MaxAttempts - state.Attempts[seat],

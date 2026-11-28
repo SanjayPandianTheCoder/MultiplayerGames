@@ -120,6 +120,14 @@
   align-items: start;
 }
 
+.gameBodyWide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gameHeader .gameDock {
+  padding-top: 0;
+}
+
 .stage {
   position: relative;
   min-width: 0;

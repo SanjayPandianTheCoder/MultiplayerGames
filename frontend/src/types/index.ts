@@ -41,6 +41,14 @@ export interface Settings {
   attempts: number
   setupSeconds: number
   suddenDeath: boolean
+  thiefCount?: number
+  revealInterval?: number
+  visitContinents?: boolean
+  countryGoal?: number
+  continentGoal?: number
+  wordDuel?: boolean
+  nightlineRounds?: number
+  harborExpansion?: number
 }
 
 export type SettingValue = number | boolean
@@ -50,6 +58,12 @@ export interface SettingOption {
   label: string
   values: SettingValue[]
   unit?: string
+  labels?: string[] | null
+  min?: number | null
+  max?: number | null
+  when?: { key: keyof Settings; value: SettingValue } | null
+  minPlayersForChoices?: number[] | null
+  maxPlayersForChoices?: number[] | null
 }
 
 export interface Game {

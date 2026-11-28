@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <radialGradient id="sea"><stop stop-color="#305267"/><stop offset="1" stop-color="#121f2e"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0v32" fill="none" stroke="#8baac0" stroke-opacity=".16"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sea)" d="M0 0h640v360H0z"/>
+  <path fill="url(#grid)" d="M0 0h640v360H0z"/>
+  <g transform="translate(320 180)" fill="none">
+    <circle r="124" stroke="#8baac0" stroke-dasharray="3 8"/>
+    <circle r="102" stroke="#8baac0" stroke-width="2"/>
+    <ellipse rx="58" ry="102" stroke="#8baac0" stroke-opacity=".65"/>
+    <path d="M-102 0h204M0-102v204M-85-55q85 40 170 0M-85 55q85-40 170 0" stroke="#8baac0" stroke-opacity=".65"/>
+    <path d="M-59 45 11 18 58-44" stroke="#ffc276" stroke-width="3" stroke-dasharray="5 6"/>
+    <circle cx="-59" cy="45" r="6" fill="#8baac0"/>
+    <circle cx="11" cy="18" r="7" fill="#ffc276"/>
+    <circle cx="58" cy="-44" r="14" stroke="#93e5ac" stroke-width="2"/>
+    <circle cx="58" cy="-44" r="5" fill="#93e5ac"/>
+  </g>
+</svg>

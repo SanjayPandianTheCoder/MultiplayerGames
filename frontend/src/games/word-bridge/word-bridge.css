@@ -1,0 +1,319 @@
+/* ---------- Word Bridge ---------- */
+.wbGame,
+.wbSolo {
+  --wb-start: var(--info);
+  --wb-target: #ff7a5c;
+  --wb-cool: #8fb8ff;
+  --wb-mild: #b9a6ff;
+  --wb-warm: var(--warn);
+  --wb-hot: #ffa94d;
+  --wb-path: var(--accent);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  width: min(100%, 900px);
+  margin-inline: auto;
+}
+
+.wbHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wbHeader h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.wbRound,
+.wbHint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.wbRound {
+  color: var(--muted);
+}
+
+.wbRound b {
+  color: var(--text);
+}
+
+.wbRivals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.wbRivalBadge {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wbRivalBadge small {
+  color: var(--muted);
+}
+
+.wbMeter {
+  display: block;
+  width: 100%;
+  min-width: 60px;
+  height: 6px;
+  overflow: hidden;
+  background: var(--panel-raised);
+  border-radius: 999px;
+}
+
+.wbMeter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--wb-start), var(--wb-hot));
+  transition: width 0.3s ease;
+}
+
+.wbMeter.done > span {
+  background: var(--wb-path);
+}
+
+/* Graph */
+.wbGraph {
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  overflow-x: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.wbGraph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wbEdge {
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+
+.wbEdge.path {
+  stroke: var(--wb-path);
+  stroke-width: 4;
+}
+
+.wbNode rect {
+  fill: var(--panel-raised);
+  stroke: var(--node, var(--border-strong));
+  stroke-width: 2;
+}
+
+.wbNode text {
+  fill: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.wbNode.start {
+  --node: var(--wb-start);
+}
+
+.wbNode.target {
+  --node: var(--wb-target);
+}
+
+.wbNode.start rect,
+.wbNode.target rect {
+  fill: var(--node);
+}
+
+.wbNode.start text,
+.wbNode.target text {
+  fill: #111318;
+}
+
+.wbNode.cool {
+  --node: var(--wb-cool);
+}
+
+.wbNode.mild {
+  --node: var(--wb-mild);
+}
+
+.wbNode.warm {
+  --node: var(--wb-warm);
+}
+
+.wbNode.hot {
+  --node: var(--wb-hot);
+}
+
+.wbNode.floating rect {
+  stroke-dasharray: 5 4;
+  opacity: 0.75;
+}
+
+.wbNode.floating text {
+  fill: var(--muted);
+}
+
+.wbNode.onPath:not(.start, .target) rect {
+  stroke: var(--wb-path);
+  stroke-width: 3;
+}
+
+/* Entry */
+.wbForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wbForm input {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 1.05rem;
+}
+
+.wbForm button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.wbProblem {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+/* Chains and results */
+.wbChain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wbChain li {
+  padding: 3px 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.wbChain li + li {
+  position: relative;
+  margin-left: 20px;
+}
+
+.wbChain li + li::before {
+  content: '→';
+  position: absolute;
+  left: -16px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.wbDone {
+  display: grid;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--wb-path);
+  border-radius: var(--radius-sm);
+}
+
+.wbReveal {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 16px;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.wbReveal > p {
+  margin: 0;
+}
+
+.wbResults {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+}
+
+.wbResults th {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+
+.wbResults td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.wbResults tr:last-child td {
+  border-bottom: 0;
+}
+
+.wbPoints {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .wbRivals {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .wbNode text {
+    font-size: 20px;
+  }
+}
+
+/* Below this width the whole graph would shrink past readable; keep a minimum and scroll it in its panel. */
+@media (max-width: 720px) {
+  .wbGraph svg {
+    min-width: 680px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wbMeter > span {
+    transition: none;
+  }
+}

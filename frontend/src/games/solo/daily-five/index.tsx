@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { CalendarDays, Delete, Flame, Shuffle } from 'lucide-react'
+import { CalendarDays, Flame, Shuffle } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { paths } from '../../../config/routes'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import { playSound } from '../../../services/sound'
 import { ModePicker, SoloResult, SoloShell, StatRow } from '../components'
@@ -24,11 +26,10 @@ import {
   type Board,
   type Mark,
 } from './logic'
-import './daily-five.css'
+import { GuessGrid, Keyboard, KEY_STATE_TEXT, Tile } from './board'
 
 const GAME = 'daily-five'
 const PROGRESS_KEY = 'gamearena.daily-five.progress'
-const KEY_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'] as const
 
 type Mode = 'daily' | 'practice'
 const MODES = [
@@ -61,77 +62,6 @@ function saveProgress(date: string, guesses: string[]) {
 const guessCount = (n: number) => `${n} ${n === 1 ? 'guess' : 'guesses'}`
 const dayCount = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
 
-/** Prefixed state classes, so they can't pick up global rules such as `.empty` or `.active`. */
-const MARK_CLASS: Record<Mark | 'filled' | 'empty', string> = {
-  correct: 'd5Correct',
-  present: 'd5Present',
-  absent: 'd5Absent',
-  filled: 'd5Filled',
-  empty: 'd5Empty',
-}
-
-function Tile({
-  letter,
-  mark,
-  flip,
-  index,
-}: Readonly<{ letter?: string; mark?: Mark; flip?: boolean; index: number }>) {
-  const classes = ['d5Tile', MARK_CLASS[mark ?? (letter ? 'filled' : 'empty')], flip ? 'd5Flip' : '']
-  return (
-    <span
-      className={classes.join(' ').trim()}
-      style={flip ? { animationDelay: `${index * 110}ms` } : undefined}
-      aria-hidden
-    >
-      {letter}
-    </span>
-  )
-}
-
-function GuessGrid({
-  board,
-  animateRow,
-  shake,
-}: Readonly<{ board: Board; animateRow: number | null; shake: number }>) {
-  const playing = status(board) === 'playing'
-  return (
-    <ol className="d5Grid" aria-label="Guesses">
-      {Array.from({ length: MAX_GUESSES }, (_, row) => {
-        const guess = board.guesses[row]
-        if (guess !== undefined) {
-          const marks = scoreGuess(guess, board.answer)
-          return (
-            <li
-              key={row}
-              className="d5Row"
-              aria-label={`Guess ${row + 1}, ${describeGuess(guess, board.answer)}`}
-            >
-              {[...guess].map((letter, i) => (
-                <Tile key={i} index={i} letter={letter} mark={marks[i]} flip={row === animateRow} />
-              ))}
-            </li>
-          )
-        }
-        const typing = playing && row === board.guesses.length
-        const letters = typing ? board.current : ''
-        return (
-          <li
-            key={typing ? `typing-${shake}` : row}
-            className={typing && shake > 0 ? 'd5Row d5Shaking' : 'd5Row'}
-            aria-label={typing ? `Guess ${row + 1}, typing: ${spell(letters)}` : `Guess ${row + 1}, empty`}
-          >
-            {Array.from({ length: WORD_LENGTH }, (_, i) => (
-              <Tile key={i} index={i} letter={letters[i]} />
-            ))}
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
-
-const spell = (letters: string) => (letters ? [...letters].join(' ') : 'nothing yet')
-
 const describeMarks = (marks: Mark[]) =>
   marks.map((mark, i) => 'letter ' + (i + 1) + ' ' + KEY_STATE_TEXT[mark]).join(', ')
 
@@ -149,58 +79,6 @@ function SummaryGrid({ detail }: Readonly<{ detail?: string }>) {
         </li>
       ))}
     </ol>
-  )
-}
-
-const KEY_STATE_TEXT: Record<Mark, string> = {
-  correct: 'correct position',
-  present: 'in the word',
-  absent: 'not in the word',
-}
-
-function Keyboard({
-  marks,
-  disabled,
-  onKey,
-}: Readonly<{ marks: Map<string, Mark>; disabled: boolean; onKey: (key: string) => void }>) {
-  return (
-    <div className="d5Keys" role="group" aria-label="Keyboard">
-      {KEY_ROWS.map((row, r) => (
-        <div key={row} className="d5KeyRow">
-          {r === 2 && (
-            <button type="button" className="d5Key d5Wide" disabled={disabled} onClick={() => onKey('Enter')}>
-              Enter
-            </button>
-          )}
-          {[...row].map((letter) => {
-            const mark = marks.get(letter)
-            return (
-              <button
-                type="button"
-                key={letter}
-                className={mark ? `d5Key ${MARK_CLASS[mark]}` : 'd5Key'}
-                aria-label={mark ? `${letter}, ${KEY_STATE_TEXT[mark]}` : letter}
-                disabled={disabled}
-                onClick={() => onKey(letter)}
-              >
-                {letter}
-              </button>
-            )
-          })}
-          {r === 2 && (
-            <button
-              type="button"
-              className="d5Key d5Wide"
-              aria-label="Backspace"
-              disabled={disabled}
-              onClick={() => onKey('Backspace')}
-            >
-              <Delete aria-hidden />
-            </button>
-          )}
-        </div>
-      ))}
-    </div>
   )
 }
 
@@ -331,7 +209,14 @@ export function DailyFiveGame({ date = todayKey(), random = Math.random }: Reado
       game={GAME}
       title="Daily Five"
       sub="Find the hidden five-letter word in six guesses."
-      actions={<ModePicker label="Mode" options={MODES} value={mode} onChange={changeMode} />}
+      actions={
+        <div className="actions">
+          <ModePicker label="Mode" options={MODES} value={mode} onChange={changeMode} />
+          <Link className="button" to={paths.game(GAME)}>
+            Play multiplayer
+          </Link>
+        </div>
+      }
     >
       <section className="panel d5Game" aria-label="Daily Five board">
         <StatRow
@@ -350,7 +235,13 @@ export function DailyFiveGame({ date = todayKey(), random = Math.random }: Reado
         {showSummary ? (
           <SummaryGrid detail={entry?.detail} />
         ) : (
-          <GuessGrid board={board} animateRow={animateRow} shake={shake} />
+          <GuessGrid
+            guesses={board.guesses.map((word) => ({ word, marks: scoreGuess(word, board.answer) }))}
+            current={board.current}
+            playing={canPlay}
+            animateRow={animateRow}
+            shake={shake}
+          />
         )}
 
         <p className="d5Message" aria-live="polite">

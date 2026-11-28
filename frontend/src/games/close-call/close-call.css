@@ -1,0 +1,306 @@
+/* ---------- Close Call ---------- */
+.ccGame {
+  --cc-found: var(--accent);
+  --cc-scorching: #ff7a5c;
+  --cc-hot: #ffa94d;
+  --cc-warm: var(--warn);
+  --cc-cold: var(--info);
+  position: relative;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  width: min(100%, 820px);
+  margin-inline: auto;
+}
+
+.ccHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ccHeader h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.ccRound,
+.ccScale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.ccRivals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.ccRivalBadge {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ccRivalBadge small {
+  color: var(--muted);
+}
+
+/* Heat meter: colour follows the closeness band. */
+.ccMeter {
+  display: block;
+  width: 100%;
+  min-width: 60px;
+  height: 6px;
+  overflow: hidden;
+  background: var(--panel-raised);
+  border-radius: 999px;
+}
+
+.ccMeter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cc-cold);
+  transition: width 0.3s ease;
+}
+
+.ccMeter.warm > span {
+  background: var(--cc-warm);
+}
+
+.ccMeter.hot > span {
+  background: var(--cc-hot);
+}
+
+.ccMeter.scorching > span {
+  background: var(--cc-scorching);
+}
+
+.ccMeter.found > span {
+  background: var(--cc-found);
+}
+
+.ccForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ccForm input {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 1.05rem;
+}
+
+.ccForm button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.ccProblem {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+.ccLatest,
+.ccFound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--cc-cold);
+  border-radius: var(--radius-sm);
+}
+
+.ccLatest.warm {
+  border-left-color: var(--cc-warm);
+}
+
+.ccLatest.hot {
+  border-left-color: var(--cc-hot);
+}
+
+.ccLatest.scorching {
+  border-left-color: var(--cc-scorching);
+}
+
+.ccFound {
+  border-left-color: var(--cc-found);
+}
+
+.ccGuesses,
+.ccResults {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+}
+
+.ccGuesses th,
+.ccResults th {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+
+.ccGuesses td,
+.ccResults td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.ccGuesses tr:last-child td,
+.ccResults tr:last-child td {
+  border-bottom: 0;
+}
+
+.ccGuesses tr.latest td {
+  background: var(--accent-soft);
+}
+
+.ccGuesses td:last-child {
+  width: 40%;
+}
+
+.ccOrder {
+  width: 3ch;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ccWordCell {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ccScore {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ccHeat {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--cc-cold);
+}
+
+.ccHeat.warm {
+  color: var(--cc-warm);
+}
+
+.ccHeat.hot {
+  color: var(--cc-hot);
+}
+
+.ccHeat.scorching {
+  color: var(--cc-scorching);
+}
+
+.ccHeat.found {
+  color: var(--cc-found);
+}
+
+.ccReveal {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 18px;
+  text-align: center;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.ccReveal > p {
+  margin: 0;
+}
+
+.ccSecret {
+  color: var(--accent);
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.ccNearest {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.ccNearest li {
+  padding: 4px 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.875rem;
+}
+
+.ccNearest small {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ccResults {
+  text-align: left;
+}
+
+.ccEmpty {
+  margin: 0;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .ccRivals {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ccGuesses td:last-child {
+    width: 34%;
+  }
+
+  .ccGuesses th:first-child,
+  .ccOrder {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ccMeter > span {
+    transition: none;
+  }
+}

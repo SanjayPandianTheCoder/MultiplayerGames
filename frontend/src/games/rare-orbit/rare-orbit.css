@@ -1,0 +1,383 @@
+/* ---------- Rare Orbit ---------- */
+.roGame,
+.roLayout {
+  --ro-cloud: #b8c4d9;
+  --ro-orbit: var(--info);
+  --ro-moon: #e6e2c3;
+  --ro-mars: #ff7a5c;
+  --ro-ring: #e7b96a;
+  --ro-star: var(--accent);
+  --ro-miss: var(--muted);
+}
+
+.roGame {
+  position: relative;
+  width: min(100%, 980px);
+  margin-inline: auto;
+}
+
+.roLayout {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.roMain {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.roHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.roRound {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.roPrompt {
+  margin: 0;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* Altitude track: sky at the bottom, deep space at the top. */
+.roTrack {
+  position: sticky;
+  top: 12px;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.roSky {
+  position: relative;
+  height: 440px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(to top, #4a7fc4 0%, #23407a 14%, #121a3d 32%, #0a0d1f 60%, #05060d 100%);
+}
+
+.roSky::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 45% 0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, #fff8, transparent),
+    radial-gradient(1px 1px at 70% 12%, #fff9, transparent),
+    radial-gradient(1px 1px at 45% 60%, #fff6, transparent),
+    radial-gradient(1.5px 1.5px at 85% 40%, #fffa, transparent),
+    radial-gradient(1px 1px at 30% 80%, #fff5, transparent);
+}
+
+.roMilestone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--at) * (100% - 24px) + 12px);
+  border-top: 1px dashed #ffffff30;
+}
+
+.roMilestone > span {
+  position: absolute;
+  right: 6px;
+  bottom: 2px;
+  color: #ffffff80;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.roMilestone.passed {
+  border-top-color: #c0f65866;
+}
+
+.roMilestone.passed > span {
+  color: var(--accent);
+}
+
+.roRocket {
+  position: absolute;
+  left: 10px;
+  bottom: calc(var(--at) * (100% - 24px) + 2px);
+  color: #fff;
+  transform: rotate(-45deg);
+  transition: bottom 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: drop-shadow(0 0 6px #ffa94d);
+}
+
+.roTrack figcaption {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.roTrack figcaption b {
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+/* Answer entry and results */
+.roForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.roForm input {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 48px;
+  font-size: 1.1rem;
+}
+
+.roForm button,
+.roStart {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+}
+
+.roStart {
+  justify-self: start;
+}
+
+.roMine {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--ro-tier, var(--accent));
+  border-radius: var(--radius-sm);
+}
+
+.roMineLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+}
+
+.roMine.miss {
+  --ro-tier: var(--ro-miss);
+}
+
+.roTier {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0d0f14;
+  background: var(--ro-tier, var(--accent));
+  white-space: nowrap;
+}
+
+.roTier.cloud,
+.roMine.cloud {
+  --ro-tier: var(--ro-cloud);
+}
+
+.roTier.orbit,
+.roMine.orbit {
+  --ro-tier: var(--ro-orbit);
+}
+
+.roTier.moon,
+.roMine.moon {
+  --ro-tier: var(--ro-moon);
+}
+
+.roTier.mars,
+.roMine.mars {
+  --ro-tier: var(--ro-mars);
+}
+
+.roTier.ring,
+.roMine.ring {
+  --ro-tier: var(--ro-ring);
+}
+
+.roTier.star,
+.roMine.star {
+  --ro-tier: var(--ro-star);
+}
+
+.roTier.miss {
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.roBonus {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.roTop p {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+}
+
+.roTop ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roTop li {
+  padding: 3px 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.875rem;
+}
+
+.roTop small {
+  color: var(--muted);
+}
+
+.roReveal {
+  display: grid;
+  gap: 12px;
+}
+
+.roResults {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+}
+
+.roResults th {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+
+.roResults td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.roResults tr:last-child td {
+  border-bottom: 0;
+}
+
+.roRivals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.roShare {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+}
+
+.roSummary {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  text-align: left;
+}
+
+.roSummary li span:first-child {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.roError {
+  margin: 0;
+  color: var(--danger);
+}
+
+/* Narrow screens: the track becomes a horizontal strip above the prompt. */
+@media (max-width: 720px) {
+  .roLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roTrack {
+    position: static;
+  }
+
+  .roSky {
+    height: 54px;
+    background: linear-gradient(to right, #4a7fc4 0%, #23407a 14%, #121a3d 32%, #0a0d1f 60%, #05060d 100%);
+  }
+
+  .roSky::before {
+    inset: 0 0 0 45%;
+  }
+
+  .roMilestone {
+    top: 0;
+    bottom: 0;
+    left: calc(var(--at) * (100% - 24px) + 12px);
+    right: auto;
+    border-top: 0;
+    border-left: 1px dashed #ffffff30;
+  }
+
+  .roMilestone.passed {
+    border-left-color: #c0f65866;
+  }
+
+  .roMilestone > span {
+    display: none;
+  }
+
+  .roRocket {
+    top: 50%;
+    bottom: auto;
+    left: calc(var(--at) * (100% - 36px) + 4px);
+    transform: translateY(-50%) rotate(45deg);
+    transition-property: left;
+  }
+
+  .roRivals {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roRocket {
+    transition: none;
+  }
+}

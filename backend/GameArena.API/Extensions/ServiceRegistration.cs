@@ -46,6 +46,16 @@ public static class ServiceRegistration
         services.AddSingleton<IGameEngine, Hangman>();
         services.AddSingleton<IGameEngine, HiddenFleet>();
         services.AddSingleton<IGameEngine, GuessTheRanking>();
+        services.AddSingleton<IGameEngine, CloseCall>();
+        services.AddSingleton<IGameEngine, WordBridge>();
+        services.AddSingleton<IGameEngine, RareOrbit>();
+        services.AddSingleton<IGameEngine, LastWord>();
+        services.AddSingleton<IGameEngine, BorderHunt>();
+        services.AddSingleton<IGameEngine, GlobeChase>();
+        services.AddSingleton<IGameEngine, DailyFive>();
+        services.AddSingleton<IGameEngine, Nightline>();
+        services.AddSingleton<IGameEngine, HarborHighlands>();
+        services.AddDataProtection();
         services.AddSingleton<GameRegistry>();
         return services.AddGameBots();
     }
@@ -62,6 +72,11 @@ public static class ServiceRegistration
         services.AddSingleton<IGameBot, HangmanBot>();
         services.AddSingleton<IGameBot, HiddenFleetBot>();
         services.AddSingleton<IGameBot, GuessTheRankingBot>();
+        services.AddSingleton<IGameBot, CloseCallBot>();
+        services.AddSingleton<IGameBot, WordBridgeBot>();
+        services.AddSingleton<IGameBot, RareOrbitBot>();
+        services.AddSingleton<IGameBot, LastWordBot>();
+        services.AddSingleton<IGameBot, HarborBot>();
         services.AddSingleton<BotRegistry>();
         return services;
     }
@@ -74,6 +89,7 @@ public static class ServiceRegistration
         services.AddSingleton<PresenceService>();
         services.AddSingleton<Notifier>();
         services.AddSingleton<CatalogService>();
+        services.AddSingleton<RareOrbitStats>();
         services.AddSingleton<ProgressionService>();
         services.AddSingleton<MatchService>();
         services.AddSingleton<BotService>();

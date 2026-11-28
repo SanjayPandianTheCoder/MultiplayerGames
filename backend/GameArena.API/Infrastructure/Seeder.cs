@@ -36,6 +36,7 @@ public sealed class Seeder(Database db)
             new(Builders<MatchResult>.IndexKeys.Ascending("Players._id").Descending(x => x.Completed)),
             new(Builders<MatchResult>.IndexKeys.Ascending(x => x.Game).Descending(x => x.Completed)),
         ]);
+        await new RareOrbitStats(db).CreateIndexes();
         await db.Actions.Indexes.CreateOneAsync(
             new CreateIndexModel<AcceptedAction>(Builders<AcceptedAction>.IndexKeys.Ascending(x => x.Session).Ascending(x => x.Version)));
         await db.Stats.Indexes.CreateOneAsync(
@@ -63,13 +64,6 @@ public sealed class Seeder(Database db)
     /// <summary>Single-player games. They run in the browser, so they have no engine, modes or rooms.</summary>
     static IEnumerable<Catalog> SoloGames() =>
     [
-        Solo("daily-five", "Daily Five", "Words", 4, 11, featured: true,
-            "Crack today's five-letter word in six tries.",
-            "One hidden five-letter word a day, the same for everyone. Every guess tells you which letters are right.",
-            "Guess a real five-letter word. Green tiles are the right letter in the right place, yellow tiles are in "
-                + "the word but somewhere else, and grey tiles are not in the word. You have six guesses. Practice "
-                + "mode deals a fresh word whenever you like.",
-            "Type or tap letters, then press Enter to guess. Use the on-screen keyboard colours to track letters."),
         Solo("word-scramble", "Word Scramble", "Words", 3, 12, featured: false,
             "Unscramble as many words as you can.",
             "Letters tumble out of order. Put them back before the clock runs out and keep your streak alive.",
@@ -128,6 +122,68 @@ public sealed class Seeder(Database db)
     [
         new()
         {
+            Id = HarborHighlands.GameKey, Name = "Harbor & Highlands", Category = "Strategy", Minutes = 60,
+            Order = 26, Min = 4, Max = 6, Art = "/art/harbor-highlands.jpg",
+            ShortDescription = "Settle a changing island, trade goods, and chart routes with up to six players.",
+            Description = "A multiplayer island economy with private or public rooms and computer seats. Sail to outlying islands in Outer Shoals, "
+                + "deliver public cargo contracts in Guild Fair, or combine both expansions.",
+            Rules = "Start with two camps and two trails. Roll to collect goods from adjacent terrain, spend them on buildings and charters, "
+                + "and build the longest route. A seven brings the storm and hands above eight goods discard half. In five- and six-player games "
+                + "a paired player can build and use the market after each main turn. The first player to reach the scenario's point goal wins. "
+                + "If no one reaches it by round 24, the highest score wins and ties are shared.",
+            HowToPlay = "Choose four, five, or six seats and an expansion. Try Practice to fill seats with bots. During setup tap a highlighted site "
+                + "and a nearby edge. Then roll, choose actions from the sidebar, and select highlighted locations on the map.",
+            Defaults = new(Seconds: 75),
+        },
+        new()
+        {
+            Id = Nightline.GameKey, Name = "Nightline", Category = "Strategy", Minutes = 20,
+            Order = 25, Min = 2, Max = 6, Featured = false,
+            ShortDescription = "Track a fugitive through a city after dark.",
+            Description = "A fugitive slips through a fictional waterfront transit network while patrols work together to close in.",
+            Rules = "Patrols win by reaching the fugitive's station or trapping them. The fugitive wins by surviving the last round "
+                + "or when all patrols run out of legal moves. Every fourth travel leg after leg two reveals the fugitive's station.",
+            HowToPlay = "Choose a linked station and its travel mode. Patrols spend tickets. The fugitive can veil a travel clue "
+                + "or ride a ferry with a veil, and can spend a burst to take a second leg.",
+            Defaults = new(Seconds: 45),
+        },
+        new()
+        {
+            Id = DailyFive.GameKey, Name = "Daily Five", Category = "Words", Minutes = 4,
+            Order = 11, Min = 2, Max = 8,
+            ShortDescription = "Find a five-letter word in six guesses, alone or against friends.",
+            Description = "Try the daily puzzle, play unlimited practice, race for a shared word, or exchange secret words in a two-player duel.",
+            Rules = "Green marks the right letter in the right place, yellow marks a letter in a different place, and gray marks an unmatched letter. "
+                + "The first player to solve wins a race. In a duel, both players lock a secret word and guess the other player's word. "
+                + "The fewer guesses among players who solve wins, with the earlier solve breaking a tie.",
+            HowToPlay = "Type or tap five letters and submit a guess. For a secret-word duel, select 2 players and choose Secret-word duel.",
+            Defaults = new(Seconds: 180),
+        },
+        new()
+        {
+            Id = GlobeChase.GameKey, Name = "Globe Chase", Category = "Geography", Minutes = 20,
+            Order = 22, Min = 2, Max = 6,
+            ShortDescription = "Track hidden thieves across the globe.",
+            Description = "Start anywhere, cross borders or take transit, and race to catch the thieves before they reach their travel goal.",
+            Rules = "Roles are assigned randomly. Up to three players get one thief. With four to six players the host can choose two. "
+                + "Thieves move one step per turn and police can move up to two. Police catch thieves in any country they enter. "
+                + "Police win when every thief is caught. The thief team wins when a surviving thief reaches the host's goal.",
+            HowToPlay = "Lock in a secret starting country. Thieves move first each round. Watch the globe for countries last seen "
+                + "at the host's chosen reveal interval. Use roads across land borders and marked ship and plane routes.",
+        },
+        new()
+        {
+            Id = BorderHunt.GameKey, Name = "Border Hunt", Category = "Geography", Minutes = 3,
+            Order = 20, Min = 2, Max = 8,
+            ShortDescription = "Find the mystery country, one border at a time.",
+            Description = "Guess countries and use the distance clues to find your target. Play the daily puzzle, practise, or race friends.",
+            Rules = "Each guess shows the approximate distance between the countries. A shared land border is 0 km. "
+                + "In multiplayer, the fewest guesses among players who solve before time runs out wins. The earlier solve breaks ties.",
+            HowToPlay = "Search for a country, submit your guess and use the closest clues to narrow your search.",
+            Defaults = new(Seconds: 180),
+        },
+        new()
+        {
             Id = DropFour.GameKey, Name = "Drop Four", Category = "Strategy", Minutes = 4, Order = 8, Min = 2, Max = 2,
             ShortDescription = "Stack four in a row before your rival.",
             Description = "Drop discs into a seven-column grid and line up four before your rival does.",
@@ -150,6 +206,64 @@ public sealed class Seeder(Database db)
             HowToPlay = "When it's your turn, tap a letter or type it on your keyboard, or open Solve to guess the "
                 + "whole word. When you're the setter, pick one of three words and watch the others guess.",
             Defaults = new(Seconds: 20, Attempts: 6),
+        },
+        new()
+        {
+            Id = CloseCall.GameKey, Name = "Close Call", Category = "Words", Minutes = 8, Order = 19, Min = 2, Max = 8,
+            ShortDescription = "Hunt the secret word by meaning.",
+            Description = "Everyone races to find the same secret word, guided by how close in meaning each guess is.",
+            Rules = "Every guess gets a closeness score from 0 to 100 based on meaning, not spelling. Words among the "
+                + "1,000 nearest to the secret also show their rank, where 1 is the closest. Your guesses are private; "
+                + "rivals only see your best closeness. Finding the word scores 100 for first place, 75 for second and "
+                + "60 after that. When time runs out, players who didn't find it score 30 for a top-10 guess, 20 for "
+                + "top 100 and 10 for top 1,000. Highest total after every word wins.",
+            HowToPlay = "Type any English word and press Enter. Use the hottest guesses to steer toward related words "
+                + "until you hit the secret.",
+            Defaults = new(Seconds: 180, BestOf: 3),
+        },
+        new()
+        {
+            Id = WordBridge.GameKey, Name = "Word Bridge", Category = "Words", Minutes = 8, Order = 21, Min = 2, Max = 8,
+            ShortDescription = "Link two distant words with a chain of meaning.",
+            Description = "Join two unrelated words by adding words that bridge the gap in their meanings. "
+                + "Race friends or play the daily puzzle.",
+            Rules = "Every word you add links to each word on your board that is close enough in meaning. Join the start "
+                + "word to the target through any chain of links to finish. There's no single right path, but every word "
+                + "counts, even ones that don't link yet. Very general words such as \"because\" can't be used. Finishing "
+                + "scores 100 for first place, 75 for second and 60 after that, plus 5 for every word under ten. When time "
+                + "runs out, unfinished chains score up to 20 for getting close to the target.",
+            HowToPlay = "Type a word related to one already on your board and press Enter. Build out from the start, back "
+                + "from the target, or both, until the two sides meet.",
+            Defaults = new(Seconds: 180, BestOf: 3),
+        },
+        new()
+        {
+            Id = RareOrbit.GameKey, Name = "Rare Orbit", Category = "Trivia", Minutes = 6, Order = 22, Min = 2, Max = 8,
+            ShortDescription = "Give the answer nobody else thinks of.",
+            Description = "Open trivia prompts where any correct answer counts, but rarer answers launch you higher. "
+                + "Race friends or play the daily seven.",
+            Rules = "Each prompt names a category, such as a moon of Jupiter. Any correct answer scores, by how rarely "
+                + "players give it: Cloud Layer 10, Low Orbit 25, Moonshot 40, Red Planet 60, Ring World 80 and Lone Star "
+                + "100. In multiplayer, a correct answer nobody else in the room gave earns 20 more. Wrong or missing "
+                + "answers score nothing. Points are altitude, and the highest climb wins.",
+            HowToPlay = "Read the prompt, type one answer and press Enter before the timer runs out. You get one answer "
+                + "per prompt, so skip the obvious one if you dare.",
+            Defaults = new(Seconds: 25, BestOf: 7),
+        },
+        new()
+        {
+            Id = LastWord.GameKey, Name = "Last Word Standing", Category = "Words", Minutes = 5, Order = 23, Min = 2, Max = 4,
+            ShortDescription = "Everyone adds a letter. Don't be the last to find a word.",
+            Description = "Each player secretly picks a letter, then everyone races to find a word that uses all of them. "
+                + "The slowest player loses a life.",
+            Rules = "Every round each player picks a letter. Then everyone races to type a real word containing every "
+                + "letter, in any order (a letter picked twice must appear twice). When all but one player have found a "
+                + "word, that last player loses a life. If time runs out first, everyone without a word loses a life. "
+                + "A word found in an earlier round can't be used again. Each player has three lives, and the last one standing wins. "
+                + "If a letter set has too few common words, its rarest letter is swapped and the swap is shown.",
+            HowToPlay = "Tap or type a letter to pick it. When the letters appear, type a word that contains them all and "
+                + "press Enter. Wrong words don't cost anything, so keep trying until one counts.",
+            Defaults = new(Seconds: 20),
         },
         new()
         {
@@ -236,13 +350,49 @@ public sealed class Seeder(Database db)
     {
         foreach (var game in InitialGames())
         {
-            game.Art = "/art/" + game.Id + ".svg";
+            if (game.Art.Length == 0) game.Art = "/art/" + game.Id + ".svg";
             game.Banner = game.Art;
             game.PlayerCounts = Enumerable.Range(game.Min, game.Max - game.Min + 1).ToArray();
             var existing = await db.Games.Find(x => x.Id == game.Id).AnyAsync();
             if (!existing) await InsertIgnoringDuplicates(game);
-            else await BackfillNewFields(game);
+            else
+            {
+                await BackfillNewFields(game);
+                if (game.Id == DailyFive.GameKey) await EnableDailyFiveRooms(game);
+            }
         }
+    }
+
+    /// <summary>Promotes existing solo catalog entries while keeping their identity and administrator edits.</summary>
+    async Task EnableDailyFiveRooms(Catalog game)
+    {
+        var filter = Builders<Catalog>.Filter;
+        var legacy = filter.Eq(x => x.Id, game.Id) & filter.Eq(x => x.Solo, true);
+        var current = await db.Games.Find(legacy).FirstOrDefaultAsync();
+        if (current is null) return;
+
+        var set = Builders<Catalog>.Update;
+        var updates = new List<UpdateDefinition<Catalog>>
+        {
+            set.Set(x => x.Solo, false),
+            set.Set(x => x.Min, game.Min),
+            set.Set(x => x.Max, game.Max),
+            set.Set(x => x.PlayerCounts, game.PlayerCounts),
+            set.Set(x => x.Defaults.Seconds, game.Defaults.Seconds),
+            set.Set(x => x.Updated, DateTime.UtcNow),
+            set.Inc(x => x.Version, 1),
+        };
+        if (current.Modes.Count == 0) updates.Add(set.Set(x => x.Modes, game.Modes));
+        if (current.ShortDescription == "Crack today's five-letter word in six tries.")
+            updates.Add(set.Set(x => x.ShortDescription, game.ShortDescription));
+        if (current.Description == "One hidden five-letter word a day, the same for everyone. Every guess tells you which letters are right.")
+            updates.Add(set.Set(x => x.Description, game.Description));
+        if (current.Rules.StartsWith("Guess a real five-letter word. Green tiles are the right letter in the right place,", StringComparison.Ordinal)
+            && current.Rules.EndsWith("mode deals a fresh word whenever you like.", StringComparison.Ordinal))
+            updates.Add(set.Set(x => x.Rules, game.Rules));
+        if (current.HowToPlay == "Type or tap letters, then press Enter to guess. Use the on-screen keyboard colours to track letters.")
+            updates.Add(set.Set(x => x.HowToPlay, game.HowToPlay));
+        await db.Games.UpdateOneAsync(legacy & filter.Eq(x => x.Version, current.Version), set.Combine(updates));
     }
 
     async Task InsertIgnoringDuplicates(Catalog game)

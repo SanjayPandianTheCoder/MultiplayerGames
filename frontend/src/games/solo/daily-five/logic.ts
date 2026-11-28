@@ -6,6 +6,10 @@ export const MAX_GUESSES = 6
 
 /** How one letter of a guess compares with the answer. */
 export type Mark = 'correct' | 'present' | 'absent'
+export interface ScoredGuess {
+  word: string
+  marks: Mark[]
+}
 
 export type Status = 'playing' | 'won' | 'lost'
 
@@ -111,10 +115,14 @@ const RANK: Record<Mark, number> = { absent: 0, present: 1, correct: 2 }
 
 /** The best mark each letter has earned so far, for colouring the on-screen keyboard. */
 export function letterMarks(guesses: readonly string[], answer: string): Map<string, Mark> {
+  return marksForRows(guesses.map((word) => ({ word, marks: scoreGuess(word, answer) })))
+}
+
+export function marksForRows(guesses: readonly ScoredGuess[]): Map<string, Mark> {
   const marks = new Map<string, Mark>()
-  for (const guess of guesses) {
-    scoreGuess(guess, answer).forEach((mark, i) => {
-      const letter = guess[i].toUpperCase()
+  for (const { word, marks: row } of guesses) {
+    row.forEach((mark, i) => {
+      const letter = word[i].toUpperCase()
       const known = marks.get(letter)
       if (!known || RANK[mark] > RANK[known]) marks.set(letter, mark)
     })
@@ -158,6 +166,9 @@ export function describeMark(letter: string, mark: Mark): string {
 
 /** Screen-reader text for a whole scored guess. */
 export function describeGuess(guess: string, answer: string): string {
-  const marks = scoreGuess(guess, answer)
-  return `${guess}: ${[...guess].map((letter, i) => describeMark(letter, marks[i])).join('; ')}`
+  return describeScoredGuess({ word: guess, marks: scoreGuess(guess, answer) })
+}
+
+export function describeScoredGuess({ word, marks }: ScoredGuess): string {
+  return `${word}: ${[...word].map((letter, i) => describeMark(letter, marks[i])).join('; ')}`
 }

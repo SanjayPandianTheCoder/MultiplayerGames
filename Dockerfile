@@ -12,6 +12,7 @@ RUN npm run build
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 COPY backend/ backend/
+COPY frontend/src/games/solo/words/fiveLetter.json frontend/src/games/solo/words/fiveLetter.json
 RUN dotnet publish backend/GameArena.API -c Release -o /out
 
 # ---- Runtime ----

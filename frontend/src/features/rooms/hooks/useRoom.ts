@@ -9,7 +9,7 @@ import { useNetwork } from '../../../stores/network'
 import type { TimedSnapshot } from '../../../types'
 import { fetchSnapshot, rejoin, requestSnapshot } from '../api'
 
-function isForRoom(payload: unknown, code: string): boolean {
+function isForRoom(payload: unknown, code: string): payload is { room: string; drawingStream?: unknown } {
   if (typeof payload !== 'object' || payload === null) return false
   return (payload as { room?: unknown }).room === code
 }
@@ -68,7 +68,7 @@ export function useRoom(code: string): RoomState {
 
   const schedule = useCoalescedRefresh(refresh)
   useHubEvents(ROOM_REFRESH_EVENTS, (payload) => {
-    if (isForRoom(payload, code)) schedule()
+    if (isForRoom(payload, code) && payload.drawingStream !== true) schedule()
   })
 
   const failed = query.isError && !query.data

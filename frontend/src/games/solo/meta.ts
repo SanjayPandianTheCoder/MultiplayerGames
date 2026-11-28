@@ -26,6 +26,9 @@ const most = (mode: string, label: string): BestSpec => ({ mode, label, better: 
  * submits scores under these modes, and the game page lists them.
  */
 export const SOLO_BESTS: Record<string, BestSpec[]> = {
+  'border-hunt': [fewest('daily', 'Fewest guesses (daily)'), fewest('practice', 'Fewest guesses (practice)')],
+  'rare-orbit': [most('daily', 'Highest climb (daily)'), most('practice', 'Highest climb (practice)')],
+  'word-bridge': [fewest('daily', 'Fewest words (daily)'), fewest('practice', 'Fewest words (practice)')],
   'daily-five': [fewest('daily', 'Fewest guesses (daily)'), fewest('practice', 'Fewest guesses (practice)')],
   'word-scramble': [most('run', 'Best run')],
   'number-merge': [most('score', 'Best score'), most('tile', 'Biggest tile')],

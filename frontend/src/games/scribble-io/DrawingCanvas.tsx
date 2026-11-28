@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Eraser, Trash2, Undo2 } from 'lucide-react'
 import type { Move } from '../../types'
-
-export interface Stroke {
-  style: number
-  points: number[]
-}
+import { newActionId } from '../../utils/id'
+import type { Stroke } from './drawingStream'
 
 const COLORS = [
   { name: 'Ink', value: '#202238' },
@@ -58,31 +55,29 @@ function position(event: PointerEvent<SVGSVGElement>) {
 interface DrawingCanvasProps {
   strokes: Stroke[]
   editable: boolean
-  busy: boolean
-  send: (move: Move) => void
-  /** Streams the stroke being drawn to the other players; `null` withdraws it. */
-  preview: (move: Move | null) => void
+  queueFull: boolean
+  send: (move: Move, id?: string) => void
+  /** Streams the stroke being drawn to the other players; `null` withdraws this ID. */
+  preview: (move: Move | null, id: string) => void
   /** The artist's stroke in progress, as streamed to this (watching) player. */
-  remote?: Stroke | null
+  remote?: Stroke[]
 }
 
 export function DrawingCanvas({
   strokes,
   editable,
-  busy,
+  queueFull,
   send,
   preview: streamPreview,
-  remote = null,
+  remote = [],
 }: Readonly<DrawingCanvasProps>) {
   const [color, setColor] = useState(0)
   const [size, setSize] = useState(1)
   const [preview, setPreview] = useState<Stroke | null>(null)
-  const [pending, setPending] = useState<{ stroke: Stroke; count: number } | null>(null)
-  const active = useRef<{ pointer: number; stroke: Stroke } | null>(null)
+  const active = useRef<{ id: string; pointer: number; stroke: Stroke } | null>(null)
   const stream = useRef<{ timer: number | null; last: number }>({ timer: null, last: 0 })
-  const settled = useRef<Stroke | null>(null)
-  const canDraw = editable && !busy && strokes.length < MAX_STROKES
-  const canEdit = editable && !busy && !preview
+  const canDraw = editable && !queueFull && strokes.length < MAX_STROKES
+  const canEdit = editable && !queueFull && !preview
 
   function cancelStream() {
     if (stream.current.timer !== null) window.clearTimeout(stream.current.timer)
@@ -93,7 +88,7 @@ export function DrawingCanvas({
     cancelStream()
     if (!active.current) return
     stream.current.last = performance.now()
-    streamPreview(strokeMove(active.current.stroke))
+    streamPreview(strokeMove(active.current.stroke), active.current.id)
   }
 
   /** Throttles the live stroke: sends at most one update per interval, always including the latest points. */
@@ -105,21 +100,12 @@ export function DrawingCanvas({
 
   useEffect(() => cancelStream, [])
 
-  // Once a submitted stroke settles, check it landed. If the server rejected it, withdraw its live copy so
-  // the other players don't keep seeing a stroke that was never drawn.
-  useEffect(() => {
-    if (busy || !pending || settled.current === pending.stroke) return
-    settled.current = pending.stroke
-    if (strokes.length === pending.count) streamPreview(null)
-  }, [busy, pending, strokes.length, streamPreview])
-
   function start(event: PointerEvent<SVGSVGElement>) {
     if (!canDraw || active.current || event.button !== 0) return
     event.currentTarget.setPointerCapture(event.pointerId)
     const stroke = { style: color * SIZES.length + size, points: position(event) }
-    active.current = { pointer: event.pointerId, stroke }
+    active.current = { id: newActionId(), pointer: event.pointerId, stroke }
     setPreview(stroke)
-    setPending(null)
     scheduleStream()
   }
 
@@ -139,22 +125,22 @@ export function DrawingCanvas({
   function finish(event: PointerEvent<SVGSVGElement>, commit: boolean) {
     if (active.current?.pointer !== event.pointerId) return
     if (commit) update(event)
-    const { stroke } = active.current
+    const { stroke, id } = active.current
     cancelStream()
     active.current = null
     setPreview(null)
     if (!commit || !canDraw) {
-      streamPreview(null)
+      streamPreview(null, id)
       return
     }
-    // Stream the final points too, so watchers see the whole stroke until the committed one arrives.
-    streamPreview(strokeMove(stroke))
-    setPending({ stroke, count: strokes.length })
-    send(strokeMove(stroke))
+    // Share the final points when there is room in the preview budget. The confirmed edit always contains them.
+    const now = performance.now()
+    if (now - stream.current.last >= PREVIEW_INTERVAL_MS) {
+      stream.current.last = now
+      streamPreview(strokeMove(stroke), id)
+    }
+    send(strokeMove(stroke), id)
   }
-
-  const submitting = busy && pending?.count === strokes.length ? pending.stroke : null
-  const localStroke = editable ? (preview ?? submitting) : remote
 
   return (
     <>
@@ -175,7 +161,9 @@ export function DrawingCanvas({
           {strokes.map((stroke, index) => (
             <DrawingStroke key={index} stroke={stroke} />
           ))}
-          {localStroke && <DrawingStroke stroke={localStroke} />}
+          {editable
+            ? preview && <DrawingStroke stroke={preview} />
+            : remote.map((stroke, index) => <DrawingStroke key={index} stroke={stroke} />)}
         </svg>
       </div>
       {editable && (

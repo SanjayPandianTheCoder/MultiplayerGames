@@ -1,0 +1,455 @@
+.nightGame {
+  --night-ink: #e4eef6;
+  --night-muted: #a4b9ca;
+  --night-line: #2c4153;
+  --night-panel: #13212d;
+  --night-mint: #8febdb;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(16rem, 25%, 21rem);
+  align-items: start;
+  gap: 0.9rem;
+  min-width: 0;
+  container: nightline / inline-size;
+}
+
+.nightStatus,
+.nightMap,
+.nightGame .nightPanel {
+  min-width: 0;
+  border: 1px solid var(--night-line);
+  border-radius: 1rem;
+  background: var(--night-panel);
+  color: var(--night-ink);
+}
+
+.nightStatus {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 0.7rem 0.9rem;
+  gap: 0.6rem 1rem;
+}
+
+.nightTurn,
+.nightRound,
+.nightRole,
+.nightMapHeader,
+.nightMapTools,
+.nightMapFooter,
+.nightLegend,
+.nightTickets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.7rem;
+}
+
+.nightRole {
+  gap: 0.35rem;
+  border-radius: 2rem;
+  padding: 0.3rem 0.55rem;
+  background: #203b50;
+  color: #b8e9ff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.nightRole.nightFugitive {
+  background: #412f40;
+  color: #ffbec9;
+}
+.nightRole svg,
+.nightMapTools svg,
+.nightPreview svg,
+.nightLastCard svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.nightRound {
+  color: var(--night-muted);
+  font-size: 0.83rem;
+}
+
+.nightRound strong {
+  color: var(--night-ink);
+}
+
+.nightMap {
+  margin: 0;
+  background: #0e1c28;
+  overflow: hidden;
+}
+
+.nightMapHeader,
+.nightMapFooter {
+  justify-content: space-between;
+  padding: 0.65rem 0.85rem;
+  background: #162634;
+}
+
+.nightMapHeader h2,
+.nightPanel h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.nightMapTools {
+  gap: 0.3rem;
+}
+
+.nightMapTools button {
+  gap: 0.35rem;
+  min-height: 2.15rem;
+  padding: 0.28rem 0.5rem;
+  border-color: #375568;
+  background: #1c3445;
+  color: var(--night-ink);
+  font-size: 0.78rem;
+}
+
+.nightViewport {
+  display: block;
+  width: 100%;
+  aspect-ratio: 730 / 475;
+  background: radial-gradient(ellipse at 56% 38%, #1d3446, #101f2e 72%);
+  user-select: none;
+}
+
+.nightPannable {
+  cursor: grab;
+  touch-action: none;
+}
+.nightDragging,
+.nightDragging .nightReachable {
+  cursor: grabbing;
+}
+.nightViewport:focus-visible {
+  outline: 2px solid var(--night-mint);
+  outline-offset: -2px;
+}
+.nightBlocks {
+  fill: #10202f;
+  opacity: 0.7;
+}
+.nightWater {
+  fill: none;
+  stroke-width: 66px;
+}
+.nightDistrict {
+  fill: #a2b9ca;
+  font-size: 11px;
+  letter-spacing: 0.23em;
+  font-weight: 650;
+}
+
+.nightLink {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.7px;
+  stroke-linecap: round;
+}
+
+.nightMode1 {
+  color: #94a9b9;
+}
+.nightMode2 {
+  color: #66dfbc;
+}
+.nightMode3 {
+  color: #ffc480;
+}
+.nightMode4 {
+  color: #ceafff;
+}
+.nightLink.nightMode2 {
+  stroke-dasharray: 9 4;
+}
+.nightLink.nightMode3 {
+  stroke-width: 5px;
+}
+.nightLink.nightMode4 {
+  stroke-dasharray: 1 6;
+  stroke-width: 3.5px;
+}
+.nightLink.nightUnderlay {
+  stroke: #101e2b;
+  stroke-width: 6px;
+  stroke-dasharray: none;
+}
+.nightLink.nightRailCenter {
+  stroke: #24313f;
+  stroke-width: 1.2px;
+}
+.nightLink.nightPreviewBack {
+  stroke: #0c1924;
+  stroke-width: 11px;
+}
+.nightLink.nightPreviewLine {
+  stroke: #b0ffed;
+  stroke-width: 5px;
+}
+.nightPreviewSecond .nightPreviewLine {
+  stroke: #ffddaa;
+  stroke-dasharray: 6 4;
+}
+
+.nightNode {
+  fill: #1a2e40;
+  stroke: #a9c1d4;
+  stroke-width: 1.5px;
+}
+.nightSelectedNode {
+  fill: #214b50;
+  stroke: #c2ffef;
+  stroke-width: 2px;
+}
+.nightHit {
+  fill: transparent;
+}
+.nightRing,
+.nightSeen {
+  fill: none;
+  stroke-width: 2px;
+}
+.nightRing {
+  stroke: #85dbd0;
+}
+.nightSecond {
+  stroke: #ffd597;
+  stroke-dasharray: 3 3;
+}
+.nightOrigin {
+  stroke: #fff3d7;
+  stroke-width: 3px;
+}
+.nightSeen {
+  stroke: #ff9eac;
+  stroke-dasharray: 5 4;
+}
+.nightNodeId {
+  fill: #eff6fc;
+  font-size: 11px;
+  font-weight: 750;
+}
+.nightPawn,
+.nightLeg {
+  stroke: #142534;
+  stroke-width: 1.4px;
+}
+.nightLeg {
+  fill: #a3f4e4;
+}
+.nightPawnText {
+  fill: #10202d;
+  font-size: 7.5px;
+  font-weight: 900;
+}
+
+.nightNodeName,
+.nightSighting {
+  fill: #e1eef5;
+  paint-order: stroke;
+  stroke: #0e1c28;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  font-size: 10.5px;
+  font-weight: 630;
+}
+
+.nightSighting {
+  fill: #ffb7c2;
+  font-size: 9px;
+}
+.nightReachable {
+  cursor: pointer;
+}
+.nightReachable:focus-visible {
+  outline: none;
+}
+.nightReachable:hover .nightNode,
+.nightReachable:focus-visible .nightNode {
+  stroke: white;
+  stroke-width: 3px;
+}
+
+.nightMapFooter {
+  align-items: center;
+}
+.nightMapFooter p {
+  margin: 0;
+  color: var(--night-muted);
+  font-size: 0.76rem;
+}
+.nightLegend {
+  font-size: 0.76rem;
+  color: var(--night-ink);
+}
+.nightLegend i {
+  display: inline-block;
+  width: 1rem;
+  margin-right: 0.3rem;
+  border-top: 2px solid currentColor;
+  vertical-align: 0.2rem;
+}
+.nightLegend .nightMode2 {
+  border-top-style: dashed;
+}
+.nightLegend .nightMode3 {
+  border-top-style: double;
+  border-top-width: 4px;
+}
+.nightLegend .nightMode4 {
+  border-top-style: dotted;
+}
+.nightLegend .nightLast {
+  color: #ff9eac;
+  border-top-style: dashed;
+}
+.nightLegend .nightReachKey,
+.nightLegend .nightBurstKey {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1px solid #85dbd0;
+  border-radius: 50%;
+  vertical-align: 0;
+}
+.nightLegend .nightBurstKey {
+  border-color: #ffd597;
+  border-style: dashed;
+}
+
+.nightSide,
+.nightForm,
+.nightEntries,
+.nightEntries li {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.nightPanel {
+  padding: 0.85rem;
+}
+.nightPanel h2 {
+  margin-bottom: 0.55rem;
+}
+.nightPanel p {
+  margin: 0 0 0.45rem;
+}
+.nightMeta,
+.nightEntries li span,
+.nightLastCard span {
+  color: var(--night-muted);
+  font-size: 0.82rem;
+}
+.nightMeta strong,
+.nightTickets strong {
+  color: var(--night-ink);
+}
+.nightForm {
+  margin-top: 0.7rem;
+}
+.nightForm select {
+  width: 100%;
+  min-width: 0;
+}
+.nightForm .primary {
+  width: 100%;
+}
+
+.nightTickets span {
+  background: #1b3041;
+  border-radius: 0.45rem;
+  padding: 0.3rem 0.45rem;
+  font-size: 0.76rem;
+}
+
+.nightPreview,
+.nightLastCard {
+  padding: 0.55rem 0.65rem;
+  background: #0e1d2b;
+  border: 1px solid #345164;
+  border-radius: 0.6rem;
+  font-size: 0.79rem;
+}
+
+.nightPreview ol,
+.nightEntries {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nightPreview ol {
+  display: grid;
+  gap: 0.3rem;
+}
+.nightPreview li,
+.nightPreview p,
+.nightLastCard {
+  display: flex;
+  align-items: start;
+  gap: 0.4rem;
+}
+.nightPreview li span,
+.nightLastCard span {
+  display: block;
+}
+.nightPreview li span,
+.nightPreview p {
+  color: var(--night-muted);
+}
+.nightPreview p {
+  margin: 0.45rem 0 0;
+}
+.nightPreview svg {
+  color: var(--night-mint);
+}
+.nightLastCard {
+  margin-bottom: 0.6rem;
+  border-color: #774a5b;
+}
+.nightLastCard svg {
+  color: #ff9eac;
+}
+.nightEntries li {
+  border-top: 1px solid var(--night-line);
+  gap: 0.18rem;
+  padding-top: 0.4rem;
+  font-size: 0.84rem;
+}
+.nightEntries i {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+}
+.nightLog {
+  max-height: 12rem;
+  overflow: auto;
+}
+
+.nightPatrols summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.nightPatrols summary span {
+  float: right;
+  color: var(--night-muted);
+  font-size: 0.78rem;
+  font-weight: 450;
+}
+.nightPatrols[open] summary {
+  margin-bottom: 0.65rem;
+}
+
+@container nightline (max-width: 760px) {
+  .nightMap,
+  .nightSide {
+    grid-column: 1 / -1;
+  }
+}

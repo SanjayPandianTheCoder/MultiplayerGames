@@ -14,12 +14,25 @@ export interface HubEventPayloads {
   [HUB_EVENTS.playerReadyChanged]: RoomEvent & { playerId: string; ready: boolean }
   [HUB_EVENTS.hostChanged]: RoomEvent & { hostId: string }
   [HUB_EVENTS.gameStarted]: RoomEvent & { session: string }
-  [HUB_EVENTS.gameStateUpdated]: RoomEvent & { session: string; version: number }
+  [HUB_EVENTS.gameStateUpdated]: RoomEvent & { session: string; version: number; drawingStream?: boolean }
   [HUB_EVENTS.turnChanged]: RoomEvent & { turn: number; round: number }
   [HUB_EVENTS.timerUpdated]: RoomEvent & { deadline: string; serverTime: string }
   [HUB_EVENTS.gameActionRejected]: RoomEvent & { actionId: string; reason: string }
   /** Another player's move still in progress. `move: null` withdraws their previous preview. */
-  [HUB_EVENTS.movePreviewed]: RoomEvent & { session: string; round: number; seat: number; move: Move | null }
+  [HUB_EVENTS.movePreviewed]: RoomEvent & {
+    session: string
+    round: number
+    seat: number
+    move: Move | null
+    id?: string | null
+  }
+  [HUB_EVENTS.drawingEdited]: RoomEvent & {
+    session: string
+    round: number
+    revision: number
+    id: string
+    move: Move
+  }
   [HUB_EVENTS.playerDisconnected]: RoomEvent & { playerId: string; graceUntil: string }
   [HUB_EVENTS.playerReconnected]: RoomEvent & { playerId: string }
   [HUB_EVENTS.gameEnded]: RoomEvent & { session: string; winners: string[]; reason: ResultReason }

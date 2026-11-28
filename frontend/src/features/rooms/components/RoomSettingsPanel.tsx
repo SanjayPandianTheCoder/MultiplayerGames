@@ -7,11 +7,18 @@ interface RoomSettingsPanelProps {
   game: Game | undefined
   settings: Settings
   editable: boolean
+  capacity?: number
   onSave: (settings: Settings) => unknown
 }
 
 /** Host-editable match settings; read-only for other players. Fields come from the engine's options. */
-export function RoomSettingsPanel({ game, settings, editable, onSave }: Readonly<RoomSettingsPanelProps>) {
+export function RoomSettingsPanel({
+  game,
+  settings,
+  editable,
+  capacity,
+  onSave,
+}: Readonly<RoomSettingsPanelProps>) {
   const [draft, setDraft] = useState<Settings>(settings)
   const [source, setSource] = useState(settings)
   if (source !== settings) {
@@ -24,7 +31,13 @@ export function RoomSettingsPanel({ game, settings, editable, onSave }: Readonly
   return (
     <section className="panel" aria-label="Room settings">
       <h2>Match settings</h2>
-      <SettingsForm options={options} settings={draft} onChange={setDraft} disabled={!editable} />
+      <SettingsForm
+        options={options}
+        settings={draft}
+        onChange={setDraft}
+        disabled={!editable}
+        playerCount={capacity}
+      />
       {editable && (
         <div className="actions">
           <button type="button" disabled={!changed} onClick={() => onSave(draft)}>

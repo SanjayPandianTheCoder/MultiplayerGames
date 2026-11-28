@@ -1,0 +1,229 @@
+/* ---------- Last Word Standing ---------- */
+.lwGame {
+  --lw-heart: #ff6b81;
+  --lw-lit: var(--accent);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  width: min(100%, 860px);
+  margin-inline: auto;
+}
+
+.lwHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lwHeader h2 {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.lwRound {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.lwPlayers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.lwLives {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.lwHeart.full {
+  color: var(--lw-heart);
+  fill: var(--lw-heart);
+}
+
+.lwHeart.lost {
+  color: var(--border-strong);
+}
+
+.lwStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.lwStatus.hurt {
+  color: var(--lw-heart);
+}
+
+/* Letter picker */
+.lwKeys {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 12px;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.lwKeys button {
+  min-height: 46px;
+  padding: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.lwNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.lwChip {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Letters in play: they light up as the typed word covers them. */
+.lwTiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lwTiles li {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 80px;
+  border: 2px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--panel-raised);
+  font-size: 2.4rem;
+  font-weight: 800;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.lwTiles li.lit {
+  border-color: var(--lw-lit);
+  background: var(--accent-soft);
+  color: var(--lw-lit);
+}
+
+.lwForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lwForm input {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 50px;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.lwForm button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 50px;
+}
+
+.lwProblem {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+/* Reveal */
+.lwReveal {
+  display: grid;
+  gap: 12px;
+}
+
+.lwResults {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.lwResults th {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+
+.lwResults td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.lwResults tr:last-child td {
+  border-bottom: 0;
+}
+
+.lwHurt {
+  color: var(--lw-heart);
+}
+
+.lwExamples {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .lwKeys {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .lwTiles li {
+    width: 58px;
+    height: 66px;
+    font-size: 2rem;
+  }
+
+  .lwPlayers {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lwTiles li {
+    transition: none;
+  }
+}

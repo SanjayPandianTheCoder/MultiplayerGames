@@ -15,7 +15,8 @@ public sealed record MatchChange(
     int Turn,
     int Round,
     DateTime Deadline,
-    MatchResult? Result)
+    MatchResult? Result,
+    DrawingEdit? Drawing = null)
 {
     public static MatchChange Skipped(string room, string session) =>
         new(room, session, 0, false, false, 0, 0, default, null);
@@ -68,20 +69,37 @@ public sealed class MatchService(
 
     public async Task Act(string user, GameCommand command)
     {
+        await Apply(user, command);
+    }
+
+    public Task<DrawingEdit?> EditDrawing(string user, DrawingCommand command) =>
+        Apply(user, new(command.Room, command.Session, 0, command.ActionId, command.Move), command.Round);
+
+    async Task<DrawingEdit?> Apply(string user, GameCommand command, int? drawingRound = null)
+    {
         Guard.Check(Guid.TryParse(command.ActionId, out _), "Invalid action ID.");
+        var streamed = drawingRound.HasValue ? command : null;
         var change = await Mutate(command.Room, command.Session, async (tx, room, session, engine) =>
         {
             RoomRules.RequireMember(room, user);
+            bool drawing = engine is Scribble && Scribble.IsDrawingEdit(command.Move);
+            if (drawingRound.HasValue)
+                Guard.Check(drawing && session.Round == drawingRound, "This drawing turn has ended.", 409);
             string id = $"{session.Id}/{user}/{command.ActionId}";
             if (await db.Actions.Find(tx, x => x.Id == id).AnyAsync()) return Work.Skip;
-            bool current = command.Version >= session.PhaseVersion && command.Version <= session.Version;
-            Guard.Check(current, "The game moved on. Your view has been refreshed.", 409);
+            if (!drawingRound.HasValue)
+            {
+                bool current = command.Version >= session.PhaseVersion && command.Version <= session.Version;
+                Guard.Check(current, "The game moved on. Your view has been refreshed.", 409);
+            }
             var now = DateTime.UtcNow;
-            session.State = engine.ExecuteAction(session.State, user, command.Move, now);
+            var move = drawing ? Scribble.IdentifyDrawingEdit(command.Move, command.ActionId) : command.Move;
+            session.State = engine.ExecuteAction(session.State, user, move, now);
             await db.Actions.InsertOneAsync(tx, new(id, session.Id, user, command.Move, session.Version + 1, now));
             return Work.Applied;
-        });
+        }, streamed);
         await Publish(change);
+        return change.Drawing;
     }
 
     /// <summary>
@@ -101,12 +119,20 @@ public sealed class MatchService(
         var state = engine.Read(session.State);
         int seat = Array.IndexOf(state.Players, user);
         Guard.Check(seat >= 0, "You are not playing in this match.", 403);
+        if (state is ScribbleState drawing)
+        {
+            Guard.Check(preview.Round is null || preview.Round == state.Round, "This drawing turn has ended.", 409);
+            Guard.Check(preview.Id is null || Guid.TryParse(preview.Id, out _), "Invalid preview ID.");
+            Guard.Check(drawing.Drawer == seat && state.Turn == seat && !state.Eliminated.Contains(seat),
+                "Only the current artist can share a stroke.");
+        }
         if (preview.Move != null)
         {
             Guard.Check(engine.IsPreviewable(preview.Move), "This move can't be previewed.");
-            engine.ValidateAction(session.State, user, preview.Move, DateTime.UtcNow);
+            if (state is ScribbleState canvas) Scribble.ValidateStrokePreview(canvas, seat, preview.Move, DateTime.UtcNow);
+            else engine.ValidateAction(session.State, user, preview.Move, DateTime.UtcNow);
         }
-        return new { room = room.Id, session = session.Id, round = state.Round, seat, move = preview.Move };
+        return new { room = room.Id, session = session.Id, round = state.Round, seat, move = preview.Move, preview.Id };
     }
 
     /// <summary>Advances an expired deadline. Safe to call repeatedly or from several workers.</summary>
@@ -160,7 +186,7 @@ public sealed class MatchService(
         await Publish(change);
     }
 
-    async Task<MatchChange> Mutate(string code, string sessionId, Mutation work)
+    async Task<MatchChange> Mutate(string code, string sessionId, Mutation work, GameCommand? streamed = null)
     {
         return await db.Transaction(async tx =>
         {
@@ -177,7 +203,7 @@ public sealed class MatchService(
 
             session.Version++;
             session.Updated = DateTime.UtcNow;
-            CopyProgress(session, engine);
+            var current = CopyProgress(session, engine);
             bool turnChanged = turn != session.Turn || round != session.Round;
             if (turnChanged) session.PhaseVersion = session.Version;
 
@@ -188,7 +214,11 @@ public sealed class MatchService(
 
             var replaced = await db.Sessions.ReplaceOneAsync(tx, x => x.Id == session.Id && x.Version == expected, session);
             Guard.Check(replaced.MatchedCount == 1, "Another action was processed first. Try again.", 409);
-            return new MatchChange(code, session.Id, session.Version, true, turnChanged, session.Turn, session.Round, session.Deadline, result);
+            var drawing = streamed is not null && current is ScribbleState canvas
+                ? new DrawingEdit(code, session.Id, session.Round, canvas.DrawingRevision, streamed.ActionId,
+                    new(streamed.Move.Kind, streamed.Move.Value, streamed.Move.Board))
+                : null;
+            return new MatchChange(code, session.Id, session.Version, true, turnChanged, session.Turn, session.Round, session.Deadline, result, drawing);
         });
     }
 
@@ -221,18 +251,27 @@ public sealed class MatchService(
         return result;
     }
 
-    static void CopyProgress(Session session, IGameEngine engine)
+    static GameState CopyProgress(Session session, IGameEngine engine)
     {
         var state = engine.Read(session.State);
         session.Turn = state.Turn;
         session.Round = state.Round;
         session.Deadline = state.Deadline;
+        return state;
     }
 
     async Task Publish(MatchChange change)
     {
         if (!change.Applied) return;
         var room = change.Room;
+        if (change.Drawing is { } drawing)
+        {
+            await notify.ToRoom(room, HubEvents.DrawingEdited, drawing);
+            // Older clients still refresh using the existing event.
+            await notify.ToRoom(room, HubEvents.GameStateUpdated,
+                new { room, session = change.Session, version = change.Version, drawingStream = true });
+            return;
+        }
         await notify.ToRoom(room, HubEvents.GameStateUpdated, new { room, session = change.Session, version = change.Version });
         if (change.TurnChanged) await notify.ToRoom(room, HubEvents.TurnChanged, new { room, turn = change.Turn, round = change.Round });
         await notify.ToRoom(room, HubEvents.TimerUpdated, new { room, deadline = change.Deadline, serverTime = DateTime.UtcNow });

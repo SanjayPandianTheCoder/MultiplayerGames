@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Bot, Gamepad2, KeyRound } from 'lucide-react'
 import { showError } from '../../api/client'
 import { createRoom, startPractice } from '../../api/rooms'
-import { SettingsForm } from '../../components/common/SettingsForm'
+import { SettingsForm, settingsForPlayerCount } from '../../components/common/SettingsForm'
 import { MODE_ACTIONS, type ModeAction } from '../../config/constants'
 import { ROUTES, paths } from '../../config/routes'
 import { BOT_LEVELS } from '../../features/rooms/components/SeatList'
@@ -33,7 +33,9 @@ function unavailableReason(game: Game): string | null {
 export function MatchSetup({ game }: Readonly<{ game: Game }>) {
   const counts = playerCounts(game)
   const [capacity, setCapacity] = useState(counts[0] ?? game.min)
-  const [settings, setSettings] = useState<Settings>(game.defaults)
+  const [settings, setSettings] = useState<Settings>(() =>
+    settingsForPlayerCount(game.options ?? [], game.defaults, capacity),
+  )
   const [busy, setBusy] = useState(false)
   const [level, setLevel] = useState<BotLevel>('Medium')
   const user = useAuth((s) => s.user)
@@ -71,7 +73,14 @@ export function MatchSetup({ game }: Readonly<{ game: Game }>) {
         options={game.options ?? []}
         settings={settings}
         onChange={setSettings}
-        capacity={{ counts, value: capacity, onChange: setCapacity }}
+        capacity={{
+          counts,
+          value: capacity,
+          onChange: (next) => {
+            setCapacity(next)
+            setSettings((current) => settingsForPlayerCount(game.options ?? [], current, next))
+          },
+        }}
       />
       {reason && <p className="warn">{reason}</p>}
       <div className="actions">

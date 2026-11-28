@@ -9,16 +9,33 @@ public sealed record MatchSettings(
     int BestOf = 1,
     int Attempts = 5,
     int SetupSeconds = 45,
-    bool SuddenDeath = true);
+    bool SuddenDeath = true)
+{
+    public int ThiefCount { get; init; } = 1;
+    public int RevealInterval { get; init; } = 4;
+    public bool VisitContinents { get; init; }
+    public int CountryGoal { get; init; } = 20;
+    public int ContinentGoal { get; init; } = 3;
+    public bool WordDuel { get; init; }
+    public int NightlineRounds { get; init; } = 12;
+    public int HarborExpansion { get; init; }
+}
 
 /// <summary>A player command. <c>Kind</c> is engine specific (cell, call, confirm, shuffle, zone).</summary>
-public sealed record Move(string Kind, int Value = -1, int[]? Board = null, string? Text = null);
+public sealed record Move(string Kind, int Value = -1, int[]? Board = null, string? Text = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal string? AcceptedId { get; init; }
+}
 
 /// <summary>Terminal result. An empty winner list is a draw.</summary>
 public sealed record Outcome(string[] Winners, int[] Scores);
 
 /// <summary>A selectable room setting advertised by an engine so clients can render it generically.</summary>
-public sealed record SettingOption(string Key, string Label, object[] Values, string? Unit = null);
+public sealed record SettingCondition(string Key, object Value);
+public sealed record SettingOption(string Key, string Label, object[] Values, string? Unit = null,
+    string[]? Labels = null, int? Min = null, int? Max = null, SettingCondition? When = null,
+    int[]? MinPlayersForChoices = null, int[]? MaxPlayersForChoices = null);
 
 public enum GameStatus { InProgress, Completed }
 

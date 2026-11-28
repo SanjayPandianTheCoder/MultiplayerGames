@@ -1,0 +1,226 @@
+.bhBoard {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.bhMap,
+.bhSide {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.bhFlatCanvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  background: #121f2e;
+  cursor: grab;
+  touch-action: none;
+}
+
+.bhLand {
+  stroke: #172533;
+  stroke-width: 0.35;
+  stroke-linejoin: round;
+  fill-rule: evenodd;
+}
+
+.bhGlobeViewport {
+  position: relative;
+  height: clamp(18rem, 52vw, 35rem);
+  background: radial-gradient(ellipse at center, #233b4b, #101c2a 76%);
+}
+
+.bhGlobe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.bhFlatViewport {
+  position: relative;
+}
+
+.bhTransitPath {
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.bhMapModes {
+  display: flex;
+  justify-content: center;
+  padding: 0.45rem;
+  gap: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.bhMapModes button {
+  font-size: 0.85rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.75rem;
+}
+
+.bhMapModes button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.bhMapCountry,
+.bhMapReticle {
+  position: absolute;
+  pointer-events: none;
+}
+
+.bhMapCountry {
+  inset: 0.55rem auto auto 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 1rem);
+  background: #112131ee;
+  color: #eff7ff;
+  border: 1px solid #527089;
+  border-radius: 1rem;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.bhMapReticle {
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  text-shadow: 0 1px 4px #0a121b;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.bhFlatCanvas:focus-visible,
+.bhGlobe:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.bhGlobeDragging {
+  cursor: grabbing;
+}
+
+.bhGlobeControls {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: flex;
+  gap: 0.35rem;
+}
+
+.bhGlobeControls button {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.6rem;
+  background: #1b2a38;
+  color: #f4f4f6;
+}
+
+.bhGlobeHint {
+  margin: 0.55rem 0.75rem 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.bhMap figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+  padding: 0.75rem;
+  font-size: 0.82rem;
+}
+
+.bhMap figcaption span,
+.bhClues li > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bhMap i,
+.bhClues i {
+  flex: none;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+}
+
+.bhSide {
+  padding: 1rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.bhForm label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.bhInputRow {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.bhInputRow input {
+  flex: 1;
+  min-width: 0;
+}
+
+.bhClues h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.bhLast,
+.bhError {
+  margin: 0.4rem 0 0;
+  font-size: 0.875rem;
+}
+
+.bhClues ol,
+.bhClues ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  max-height: 19rem;
+  overflow: auto;
+}
+
+.bhClues li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.3rem 0.6rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.bhDetails {
+  width: 100%;
+}
+
+.bhDetails summary {
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .bhBoard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

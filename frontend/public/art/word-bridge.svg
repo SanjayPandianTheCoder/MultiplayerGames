@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="Two glowing word stones on either side of a dark river, joined by an arched bridge of linked word tiles">
+<defs><linearGradient id="sky" x2=".4" y2="1"><stop stop-color="#0f1630"/><stop offset=".6" stop-color="#1d2552"/><stop offset="1" stop-color="#2c1f47"/></linearGradient><linearGradient id="river" y2="1"><stop stop-color="#1b3a66"/><stop offset="1" stop-color="#0d1b33"/></linearGradient><radialGradient id="glowL"><stop stop-color="#7cc4ff" stop-opacity=".5"/><stop offset="1" stop-color="#7cc4ff" stop-opacity="0"/></radialGradient><radialGradient id="glowR"><stop stop-color="#ff7a5c" stop-opacity=".5"/><stop offset="1" stop-color="#ff7a5c" stop-opacity="0"/></radialGradient><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#fff" opacity=".16"/></pattern></defs>
+<rect width="800" height="420" fill="url(#sky)"/><path fill="url(#dots)" d="M0 0h260L0 170zM800 0H560l240 150z"/>
+<path d="M0 330q200-30 400 0t400 0V420H0z" fill="url(#river)"/><path d="M60 350q60-8 120 0M300 372q70-8 140 0M560 352q60-8 120 0" stroke="#7cc4ff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M0 300h150l20 40H0zM800 300H650l-20 40h170z" fill="#151a2e"/>
+<circle cx="110" cy="250" r="90" fill="url(#glowL)"/><circle cx="690" cy="250" r="90" fill="url(#glowR)"/>
+<path d="M110 250 C220 120 330 95 400 92 S580 120 690 250" fill="none" stroke="#c0f658" stroke-width="5" stroke-linecap="round"/>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="800" text-anchor="middle">
+<rect x="50" y="228" width="120" height="44" rx="22" fill="#7cc4ff"/><text x="110" y="257" font-size="20" fill="#0f1630">soup</text>
+<rect x="630" y="228" width="120" height="44" rx="22" fill="#ff7a5c"/><text x="690" y="257" font-size="20" fill="#0f1630">engine</text>
+<rect x="196" y="138" width="98" height="38" rx="19" fill="#22232a" stroke="#c0f658" stroke-width="3"/><text x="245" y="163" font-size="17" fill="#f4f4f6">food</text>
+<rect x="351" y="73" width="98" height="38" rx="19" fill="#22232a" stroke="#c0f658" stroke-width="3"/><text x="400" y="98" font-size="17" fill="#f4f4f6">fuel</text>
+<rect x="506" y="138" width="98" height="38" rx="19" fill="#22232a" stroke="#c0f658" stroke-width="3"/><text x="555" y="163" font-size="17" fill="#f4f4f6">motor</text>
+<rect x="300" y="200" width="88" height="34" rx="17" fill="none" stroke="#a4a5af" stroke-width="2" stroke-dasharray="5 4"/><text x="344" y="223" font-size="15" fill="#a4a5af">violin</text>
+</g>
+<g fill="#e8f0ff"><circle cx="90" cy="60" r="2"/><circle cx="210" cy="40" r="1.5"/><circle cx="520" cy="50" r="2"/><circle cx="700" cy="80" r="1.5"/><circle cx="620" cy="30" r="1.2"/></g>
+<path d="M740,120q8 0 8 -8q0 8 8 8q-8 0 -8 8q0 -8 -8 -8" fill="#ffe2d9"/>
+</svg>

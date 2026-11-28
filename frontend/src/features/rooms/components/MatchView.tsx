@@ -100,6 +100,7 @@ export function MatchView({ snapshot, game, me, commands, apply }: Readonly<Matc
           readOnly={finished}
           send={send}
           room={room.id}
+          session={room.session}
           preview={preview}
         />
       )}
@@ -108,6 +109,7 @@ export function MatchView({ snapshot, game, me, commands, apply }: Readonly<Matc
 
   return (
     <GameLayout
+      wideBoard={room.game === 'nightline' || room.game === 'harbor-highlands'}
       title={game?.name ?? room.game}
       subtitle={`Room ${room.id}`}
       actions={

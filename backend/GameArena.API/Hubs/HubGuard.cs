@@ -16,6 +16,7 @@ public sealed class HubGuard(Database db, ILogger<HubGuard> log) : IHubFilter
     const int MaxCallsPerWindow = 75;
     // Live move previews (a stroke streamed while drawing) arrive ~15 times a second, so they get their own budget.
     const int MaxPreviewsPerWindow = 250;
+    const int MaxDrawingEditsPerWindow = 180;
     static readonly TimeSpan Window = TimeSpan.FromSeconds(10);
 
     readonly ConcurrentDictionary<string, (DateTime Start, int Count)> windows = new();
@@ -26,7 +27,10 @@ public sealed class HubGuard(Database db, ILogger<HubGuard> log) : IHubFilter
     {
         var user = invocationContext.Context.UserIdentifier ?? throw new HubException("Sign in to continue.");
         bool preview = invocationContext.HubMethodName == nameof(GameHub.StreamMove);
-        if (IsRateLimited(preview ? "preview:" + user : user, preview ? MaxPreviewsPerWindow : MaxCallsPerWindow))
+        bool drawing = invocationContext.HubMethodName == nameof(GameHub.SubmitDrawingEdit);
+        var key = preview ? "preview:" + user : drawing ? "drawing:" + user : user;
+        int limit = preview ? MaxPreviewsPerWindow : drawing ? MaxDrawingEditsPerWindow : MaxCallsPerWindow;
+        if (IsRateLimited(key, limit))
             throw new HubException("Too many requests. Try again shortly.");
         bool active = await db.Users.Find(x => x.Id == user && x.Status == AccountStatus.Active).AnyAsync();
         if (!active) throw new HubException("Account unavailable.");

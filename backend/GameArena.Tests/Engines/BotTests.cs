@@ -46,7 +46,7 @@ public sealed class BotTests
     public static TheoryData<string, int> Matches => new()
     {
         { "tic-tac-toe", 2 }, { "drop-four", 2 }, { "bingo", 4 }, { "penalty-shootout", 2 }, { "number-guessing", 2 },
-        { "word-ladder", 2 }, { "hangman", 3 }, { "hidden-fleet", 2 }, { "guess-the-ranking", 5 },
+        { "word-ladder", 2 }, { "hangman", 3 }, { "hidden-fleet", 2 }, { "guess-the-ranking", 5 }, { "close-call", 3 }, { "word-bridge", 3 }, { "rare-orbit", 3 }, { "last-word", 4 },
     };
 
     static (IGameEngine Engine, IGameBot Bot, MatchSettings Settings) Game(string key) => key switch
@@ -61,6 +61,10 @@ public sealed class BotTests
         "hangman" => (new Hangman(), new HangmanBot(), new MatchSettings(Seconds: 20, Attempts: 6)),
         "hidden-fleet" => (new HiddenFleet(), new HiddenFleetBot(), new MatchSettings(Seconds: 20, BestOf: 3)),
         "guess-the-ranking" => (new GuessTheRanking(), new GuessTheRankingBot(), new MatchSettings(Seconds: 30)),
+        "close-call" => (new CloseCall(), new CloseCallBot(), new MatchSettings(Seconds: 120, BestOf: 3)),
+        "word-bridge" => (new WordBridge(), new WordBridgeBot(), new MatchSettings(Seconds: 120, BestOf: 3)),
+        "rare-orbit" => (new RareOrbit(), new RareOrbitBot(), new MatchSettings(Seconds: 25, BestOf: 5)),
+        "last-word" => (new LastWord(), new LastWordBot(), new MatchSettings(Seconds: 20)),
         _ => throw new ArgumentOutOfRangeException(nameof(key)),
     };
 

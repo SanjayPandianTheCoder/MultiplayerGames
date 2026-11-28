@@ -25,7 +25,11 @@ public sealed record GameCommand(string Room, string Session, long Version, stri
 /// A live, unpersisted preview of a move still in progress (e.g. a stroke being drawn). A null
 /// <see cref="Move"/> withdraws the caller's current preview.
 /// </summary>
-public sealed record MovePreview(string Room, string Session, Move? Move);
+public sealed record MovePreview(string Room, string Session, Move? Move, int? Round = null, string? Id = null);
+
+public sealed record DrawingCommand(string Room, string Session, int Round, string ActionId, Move Move);
+public sealed record DrawingEdit(string Room, string Session, int Round, int Revision, string Id, Move Move);
+public sealed record DrawingReceipt(DrawingEdit? Edit, string? Rejected = null);
 
 public sealed record FriendRequest(string User, string? Room = null, string? Message = null);
 public sealed record ValueRequest(string Value);

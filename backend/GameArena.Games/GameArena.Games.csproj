@@ -7,4 +7,19 @@
     <RootNamespace>GameArena.Games</RootNamespace>
   </PropertyGroup>
 
+  <!-- Close Call word vectors (built by tools/close-call/build_vectors.py) and its secret words. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\frontend\src\games\solo\words\fiveLetter.json" LogicalName="GameArena.Games.daily-five-lexicon.json" />
+    <EmbeddedResource Include="BorderHunt\distances.json.gz" LogicalName="GameArena.Games.border-hunt.distances" />
+    <EmbeddedResource Include="Data\close-call.vec.gz" LogicalName="GameArena.Games.close-call.vec.gz" />
+    <EmbeddedResource Include="Data\close-call-secrets.txt" LogicalName="GameArena.Games.close-call-secrets.txt" />
+    <!-- Word Bridge puzzles and blocked words (built by tools/word-bridge/build_pairs.py). -->
+    <EmbeddedResource Include="Data\word-bridge-pairs.json" LogicalName="GameArena.Games.word-bridge-pairs.json" />
+    <EmbeddedResource Include="Data\word-bridge-blocked.txt" LogicalName="GameArena.Games.word-bridge-blocked.txt" />
+    <!-- Rare Orbit prompts and answers (built by tools/rare-orbit/build_prompts.py from Wikidata and curated lists). -->
+    <EmbeddedResource Include="Data\rare-orbit-prompts.json" LogicalName="GameArena.Games.rare-orbit-prompts.json" />
+    <!-- Last Word Standing dictionary (built by tools/last-word/build_dictionary.py from the public-domain ENABLE list). -->
+    <EmbeddedResource Include="Data\last-word-dictionary.txt.gz" LogicalName="GameArena.Games.last-word-dictionary.txt.gz" />
+  </ItemGroup>
+
 </Project>

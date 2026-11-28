@@ -6,7 +6,10 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
  * multiplayer games both live here.
  */
 export const SOLO_GAMES: Record<string, LazyExoticComponent<ComponentType>> = {
+  'border-hunt': lazy(() => import('../border-hunt/SoloBorderHunt')),
   'word-ladder': lazy(() => import('../word-ladder/SoloWordLadder')),
+  'word-bridge': lazy(() => import('../word-bridge/SoloWordBridge')),
+  'rare-orbit': lazy(() => import('../rare-orbit/SoloRareOrbit')),
   'number-guessing': lazy(() => import('../number-guessing/Codebreaker')),
   hangman: lazy(() => import('./hangman')),
   'daily-five': lazy(() => import('./daily-five')),

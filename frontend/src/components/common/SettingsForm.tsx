@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import type { SettingOption, SettingValue, Settings } from '../../types'
 
 function optionLabel(value: SettingValue, unit?: string): string {
@@ -13,25 +13,99 @@ function parseValue(raw: string, sample: SettingValue | undefined): SettingValue
 
 interface OptionFieldProps {
   option: SettingOption
-  value: SettingValue
+  value?: SettingValue
+  playerCount?: number
   disabled?: boolean
   onChange: (value: SettingValue) => void
 }
 
-function OptionField({ option, value, disabled, onChange }: Readonly<OptionFieldProps>) {
+function choices(option: SettingOption, playerCount?: number) {
+  return option.values.flatMap((value, index) => {
+    const minimum = option.minPlayersForChoices?.[index] ?? 0
+    const maximum = option.maxPlayersForChoices?.[index] ?? Infinity
+    return playerCount === undefined || (playerCount >= minimum && playerCount <= maximum)
+      ? [{ value, label: option.labels?.[index] ?? optionLabel(value, option.unit) }]
+      : []
+  })
+}
+
+export function settingsForPlayerCount(options: SettingOption[], settings: Settings, playerCount: number) {
+  let result = settings
+  for (const option of options) {
+    if (!option.minPlayersForChoices && !option.maxPlayersForChoices) continue
+    const allowed = choices(option, playerCount)
+    const first = allowed[0]
+    if (first && !allowed.some(({ value }) => value === result[option.key]))
+      result = { ...result, [option.key]: first.value }
+  }
+  return result
+}
+
+function NumberSetting({
+  id,
+  min,
+  max,
+  disabled,
+  value,
+  onChange,
+}: Readonly<{
+  id: string
+  min: number
+  max: number
+  disabled?: boolean
+  value: number
+  onChange: (value: number) => void
+}>) {
+  const [editing, setEditing] = useState<string | null>(null)
+  return (
+    <input
+      id={id}
+      type="number"
+      min={min}
+      max={max}
+      disabled={disabled}
+      value={editing ?? value}
+      onChange={(event) => {
+        setEditing(event.target.value)
+        const number = event.target.valueAsNumber
+        if (Number.isInteger(number) && number >= min && number <= max) onChange(number)
+      }}
+      onBlur={() => setEditing(null)}
+    />
+  )
+}
+
+function OptionField({ option, value, playerCount, disabled, onChange }: Readonly<OptionFieldProps>) {
   const id = useId()
+  const allowed = choices(option, playerCount)
+  const selected = allowed.some((entry) => entry.value === value) ? value : allowed[0]?.value
+  if (option.min != null && option.max != null && onChange) {
+    return (
+      <div className="field">
+        <label htmlFor={id}>{option.label}</label>
+        <NumberSetting
+          id={id}
+          min={option.min}
+          max={option.max}
+          disabled={disabled}
+          value={typeof value === 'number' ? value : option.min}
+          onChange={onChange}
+        />
+      </div>
+    )
+  }
   return (
     <div className="field">
       <label htmlFor={id}>{option.label}</label>
       <select
         id={id}
-        value={String(value)}
-        disabled={disabled}
+        value={String(selected)}
+        disabled={disabled || allowed.length <= 1}
         onChange={(event) => onChange(parseValue(event.target.value, option.values[0]))}
       >
-        {option.values.map((choice) => (
-          <option key={String(choice)} value={String(choice)}>
-            {optionLabel(choice, option.unit)}
+        {allowed.map((choice) => (
+          <option key={String(choice.value)} value={String(choice.value)}>
+            {choice.label}
           </option>
         ))}
       </select>
@@ -74,6 +148,7 @@ interface SettingsFormProps {
   disabled?: boolean
   /** When provided, a player-count selector is rendered first. */
   capacity?: { counts: number[]; value: number; onChange: (value: number) => void }
+  playerCount?: number
 }
 
 /** Renders whatever settings the game engine advertises. No game-specific branches. */
@@ -83,6 +158,7 @@ export function SettingsForm({
   onChange,
   disabled,
   capacity,
+  playerCount,
 }: Readonly<SettingsFormProps>) {
   return (
     <div className="form settingsForm">
@@ -94,15 +170,18 @@ export function SettingsForm({
           onChange={capacity.onChange}
         />
       )}
-      {options.map((option) => (
-        <OptionField
-          key={option.key}
-          option={option}
-          value={settings[option.key]}
-          disabled={disabled}
-          onChange={(value) => onChange({ ...settings, [option.key]: value })}
-        />
-      ))}
+      {options
+        .filter((option) => !option.when || settings[option.when.key] === option.when.value)
+        .map((option) => (
+          <OptionField
+            key={option.key}
+            option={option}
+            value={settings[option.key]}
+            playerCount={capacity?.value ?? playerCount}
+            disabled={disabled}
+            onChange={(value) => onChange({ ...settings, [option.key]: value })}
+          />
+        ))}
     </div>
   )
 }

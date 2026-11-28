@@ -102,6 +102,8 @@ public static class Collections
     public const string Reports = "playerReports";
     public const string Audit = "adminAuditLogs";
     public const string Settings = "platformSettings";
+    public const string RareOrbitCounts = "rareOrbitCounts";
+    public const string RareOrbitPlays = "rareOrbitPlays";
 }
 
 /// <summary>Server-to-client SignalR event names. Mirrored in the frontend constants.</summary>
@@ -118,6 +120,7 @@ public static class HubEvents
     public const string TimerUpdated = "TimerUpdated";
     public const string GameActionRejected = "GameActionRejected";
     public const string MovePreviewed = "MovePreviewed";
+    public const string DrawingEdited = "DrawingEdited";
     public const string PlayerDisconnected = "PlayerDisconnected";
     public const string PlayerReconnected = "PlayerReconnected";
     public const string GameEnded = "GameEnded";

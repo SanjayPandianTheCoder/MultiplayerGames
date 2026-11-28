@@ -97,6 +97,18 @@ public sealed class GameHub(
         }
     }
 
+    public async Task<DrawingReceipt> SubmitDrawingEdit(DrawingCommand command)
+    {
+        try
+        {
+            return new(await matches.EditDrawing(UserId, command));
+        }
+        catch (Exception e) when (e is ArenaException or GameRuleException)
+        {
+            return new(null, e.Message);
+        }
+    }
+
     /// <summary>
     /// Relays a move still in progress (e.g. the artist's pen while it moves) to the other players in the room.
     /// High frequency and best effort: clients send it without awaiting a result and the next submitted

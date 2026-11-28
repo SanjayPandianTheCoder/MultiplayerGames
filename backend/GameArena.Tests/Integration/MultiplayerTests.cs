@@ -139,6 +139,46 @@ public class MultiplayerTests(ArenaFactory factory)
     }
 
     [MongoFact]
+    public async Task ScribbleDrawingEditsCommitInOrderAndRetryWithoutDuplicates()
+    {
+        var (host, guest, code) = await StartedMatch("scribble-io");
+        await using var hostHub = await host.Connect();
+        await using var guestHub = await guest.Connect();
+        await guestHub.InvokeAsync<JsonElement>("RejoinGame", code);
+        var received = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+        guestHub.On<JsonElement>(HubEvents.DrawingEdited, e => received.TrySetResult(e));
+
+        var choosing = await host.Snapshot(code);
+        await hostHub.InvokeAsync("SubmitGameAction", Command(choosing, code, "choose", 0));
+        var drawing = await host.Snapshot(code);
+        string session = drawing.GetProperty("room").GetProperty("session").GetString()!;
+        string id = Guid.NewGuid().ToString();
+        var stroke = new { kind = "stroke", value = 0, board = new[] { 10, 20, 30, 40 } };
+        object Edit(string actionId, object move, int round = 1) => new { room = code, session, round, actionId, move };
+
+        var rejected = await guestHub.InvokeAsync<JsonElement>("SubmitDrawingEdit", Edit(Guid.NewGuid().ToString(), stroke));
+        Assert.Contains("artist", rejected.GetProperty("rejected").GetString());
+        var wrongRound = await hostHub.InvokeAsync<JsonElement>("SubmitDrawingEdit", Edit(Guid.NewGuid().ToString(), stroke, 2));
+        Assert.Contains("ended", wrongRound.GetProperty("rejected").GetString());
+
+        var receipt = await hostHub.InvokeAsync<JsonElement>("SubmitDrawingEdit", Edit(id, stroke));
+        Assert.Equal(1, receipt.GetProperty("edit").GetProperty("revision").GetInt32());
+        var delta = await received.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(id, delta.GetProperty("id").GetString());
+        Assert.Equal("stroke", delta.GetProperty("move").GetProperty("kind").GetString());
+
+        var duplicate = await hostHub.InvokeAsync<JsonElement>("SubmitDrawingEdit", Edit(id, stroke));
+        Assert.Equal(JsonValueKind.Null, duplicate.GetProperty("edit").ValueKind);
+        var undoId = Guid.NewGuid().ToString();
+        var undo = await hostHub.InvokeAsync<JsonElement>("SubmitDrawingEdit", Edit(undoId, new { kind = "undo" }));
+        Assert.Equal(2, undo.GetProperty("edit").GetProperty("revision").GetInt32());
+        var final = (await guest.Snapshot(code)).GetProperty("game").GetProperty("board");
+        Assert.Equal(2, final.GetProperty("drawingRevision").GetInt32());
+        Assert.Empty(final.GetProperty("strokes").EnumerateArray());
+        Assert.Equal([id, undoId], final.GetProperty("drawingEdits").Deserialize<string[]>()!);
+    }
+
+    [MongoFact]
     public async Task StaleAndOutOfTurnActionsAreRejected()
     {
         var (host, guest, code) = await StartedMatch();

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <radialGradient id="sea"><stop stop-color="#294757"/><stop offset="1" stop-color="#111922"/></radialGradient>
+  </defs>
+  <path fill="url(#sea)" d="M0 0h640v360H0z"/>
+  <g transform="translate(320 180)" fill="none">
+    <circle r="112" stroke="#698aa5" stroke-width="2"/>
+    <ellipse rx="59" ry="112" stroke="#698aa5" stroke-opacity=".55"/>
+    <path d="M-112 0h224M0-112v224M-95-60q95 40 190 0M-95 60q95-40 190 0" stroke="#698aa5" stroke-opacity=".55"/>
+    <path d="M-66 43-30 24 12 31 37-11 67-37" stroke="#ffe08c" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 10"/>
+    <circle cx="-66" cy="43" r="10" fill="#77ccff"/>
+    <circle cx="67" cy="-37" r="14" stroke="#ff8a76" stroke-width="3"/>
+    <circle cx="67" cy="-37" r="6" fill="#ff8a76"/>
+  </g>
+</svg>

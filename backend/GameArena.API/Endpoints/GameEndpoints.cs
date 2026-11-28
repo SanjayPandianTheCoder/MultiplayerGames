@@ -11,6 +11,9 @@ public static class GameEndpoints
     public static void MapGameEndpoints(this RouteGroupBuilder api, RouteGroupBuilder user)
     {
         var games = api.MapGroup("/games").WithTags("Games");
+        games.MapBorderHunt();
+        games.MapWordBridge();
+        games.MapRareOrbit();
         games.MapGet("/", (CatalogService catalog) => catalog.Visible());
         games.MapGet("/word-ladder/daily", () => GameArena.Games.WordLadder.DailyPuzzle(DateOnly.FromDateTime(DateTime.UtcNow)));
         games.MapGet("/featured", (CatalogService catalog) => catalog.Visible(featuredOnly: true));

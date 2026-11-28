@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Check, Clock3, Pencil, Send } from 'lucide-react'
 import { useMovePreviews } from '../shared/useMovePreviews'
 import type { GameScreenProps } from '../types'
-import { DrawingCanvas, type Stroke } from './DrawingCanvas'
+import { DrawingCanvas } from './DrawingCanvas'
+import { MAX_DRAWING_QUEUE, type CanvasSnapshot, type Stroke } from './drawingStream'
+import { useDrawingStream } from './useDrawingStream'
 import './scribble.css'
 
 interface Guess {
@@ -11,14 +13,13 @@ interface Guess {
   points: number
 }
 
-interface DrawingBoard {
+interface DrawingBoard extends CanvasSnapshot {
   phase: 'choose' | 'draw' | 'reveal'
   drawer: number
   totalTurns: number
   choices: string[]
   word: string | null
   hint: string
-  strokes: Stroke[]
   guesses: Guess[]
   guessed: number[]
   guessesLeft: number
@@ -27,34 +28,51 @@ interface DrawingBoard {
 const canPlay = (props: GameScreenProps) =>
   !props.readOnly && props.secondsLeft > 0 && !props.view.eliminated.includes(props.view.seat)
 
-/** The artist's stroke in progress, tagged with the committed stroke count it was drawn on top of. */
 interface LiveStroke {
   stroke: Stroke
-  count: number
+  id?: string | null
+  revision: number
 }
 
 function DrawingTurn(props: Readonly<GameScreenProps>) {
-  const { view, seats, secondsLeft, readOnly, busy, send, room, preview } = props
+  const { view, seats, secondsLeft, readOnly, busy, send, room, session } = props
   const board = view.board as DrawingBoard
   const [guess, setGuess] = useState('')
-  const [live, setLive] = useState<LiveStroke | null>(null)
+  const [live, setLive] = useState<LiveStroke[]>([])
   const artist = view.seat === board.drawer
   const choosing = board.phase === 'choose'
   const drawing = board.phase === 'draw'
+  const editing = drawing && artist && canPlay(props)
+  const canvas = useDrawingStream(room, session, view.round, board, editing)
 
   useMovePreviews(
     room,
-    ({ round, seat, move }) => {
-      if (round !== view.round || seat !== board.drawer) return
+    (event) => {
+      const { round, seat, move, id } = event
+      if (event.session !== session || round !== view.round || seat !== board.drawer) return
       const points = move?.kind === 'stroke' ? move.board : undefined
-      setLive(
-        points?.length ? { stroke: { style: move?.value ?? 0, points }, count: board.strokes.length } : null,
-      )
+      setLive((current) => {
+        if (!points?.length) return current.filter((entry) => (id ? entry.id !== id : !!entry.id))
+        const incoming = { stroke: { style: move?.value ?? 0, points }, id, revision: canvas.revision }
+        const existing = current.findIndex((entry) => (entry.id ?? null) === (id ?? null))
+        if (existing >= 0) return current.map((entry, i) => (i === existing ? incoming : entry))
+        return [...current.slice(-(MAX_DRAWING_QUEUE - 1)), incoming]
+      })
     },
     drawing && !artist,
   )
-  // Once a snapshot commits (or undoes/clears) strokes, the live copy is stale: drop it so it can't reappear.
-  if (live && (live.count !== board.strokes.length || !drawing)) setLive(null)
+  const isUnconfirmed = (entry: LiveStroke) =>
+    drawing &&
+    (entry.id
+      ? canvas.revision - entry.revision < MAX_DRAWING_QUEUE && !canvas.accepted.includes(entry.id)
+      : entry.revision === canvas.revision)
+  const remote = live.filter(isUnconfirmed).map((entry) => entry.stroke)
+  useEffect(() => {
+    setLive((current) => {
+      const next = canvas.connected ? current.filter(isUnconfirmed) : []
+      return next.length === current.length ? current : next
+    })
+  }, [drawing, canvas.connected, canvas.revision, canvas.accepted])
   const solved = board.guessed.includes(view.seat)
   const guessing = drawing && !artist && !solved && board.guessesLeft > 0 && canPlay(props)
   const drawer = seats[board.drawer]?.name ?? 'The artist'
@@ -115,13 +133,18 @@ function DrawingTurn(props: Readonly<GameScreenProps>) {
             {board.word ?? (board.hint ? board.hint : 'No word selected')}
           </p>
           <DrawingCanvas
-            strokes={board.strokes}
-            editable={drawing && artist && canPlay(props)}
-            busy={busy}
-            send={send}
-            preview={preview}
-            remote={live?.stroke}
+            strokes={canvas.strokes}
+            editable={editing}
+            queueFull={canvas.full}
+            send={canvas.enqueue}
+            preview={canvas.preview}
+            remote={remote}
           />
+          {editing && canvas.syncing && (
+            <p role="status" className="scribbleTurn">
+              {canvas.full ? 'Waiting to sync drawing…' : 'Syncing drawing…'}
+            </p>
+          )}
           {guessing && (
             <form className="scribbleGuess" onSubmit={submitGuess}>
               <input
@@ -163,5 +186,5 @@ function DrawingTurn(props: Readonly<GameScreenProps>) {
 }
 
 export default function ScribbleScreen(props: Readonly<GameScreenProps>) {
-  return <DrawingTurn key={props.view.round} {...props} />
+  return <DrawingTurn key={`${props.session}/${props.view.round}`} {...props} />
 }

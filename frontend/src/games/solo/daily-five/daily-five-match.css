@@ -1,0 +1,56 @@
+.d5Match {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.d5MatchHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.d5MatchHeading h2,
+.d5Rivals h2 {
+  margin: 0;
+}
+
+.d5Secret,
+.d5Rivals ul {
+  width: 100%;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.d5Secret {
+  max-width: 20rem;
+}
+
+.d5Rivals ul {
+  padding: 0;
+  margin: 0.8rem 0 0;
+  list-style: none;
+}
+
+.d5Rivals ul > li {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+}
+
+.d5Rivals li span,
+.d5Rivals details {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 760px) {
+  .d5Match {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -20,6 +20,8 @@ export interface GameScreenProps {
   send: (move: Move, followUp?: Move) => void
   /** Room code, for filtering room-scoped hub events such as move previews. */
   room: string
+  /** Session identity for games that stream state directly. */
+  session?: string | null
   /**
    * Stream a move still in progress (e.g. a stroke being drawn) to the other players, who receive it as
    * `MovePreviewed`. Best effort and unpersisted; `null` withdraws it. Only moves the engine marks as
